@@ -51,12 +51,7 @@
     body {
       margin: 0;
       padding: 0;
-      height: 100vh;
-      height: 100lvh;
       overflow: hidden;
-      position: fixed;
-      inset: 0;
-      width: 100%;
       overscroll-behavior: none;
       background: var(--bg);
       color: var(--text);
@@ -64,6 +59,8 @@
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
+      position: fixed;
+      inset: 0;
     }
 
     button, input, select {
@@ -945,7 +942,10 @@
       animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .catalog-sheet { transition: transform 0.22s ease; will-change: transform; }
     .catalog-top {
+      touch-action: none;
+      cursor: grab;
       padding: 12px 18px 10px;
       border-bottom: 1px solid var(--line);
       flex: none;
@@ -2723,15 +2723,40 @@
     load();
     setInterval(() => { if (!localMode) load(); }, 10000);
 
-    // iOS: sayfanın esnemesini (üstten aşağı gelme) tamamen engelle,
-    // sadece iç listelerin kaymasına izin ver
     document.addEventListener("touchmove", e => {
       const sc = e.target.closest("#mainContent,.catalog-scroll,#altList,.wheel-scroller,.templates-row,.catalog-cat-pills,.unit-pills-bar,textarea");
       if (!sc) { e.preventDefault(); return; }
-      const el = sc;
-      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) e.preventDefault();
+      if (sc.scrollHeight <= sc.clientHeight && sc.scrollWidth <= sc.clientWidth) e.preventDefault();
     }, { passive: false });
-    window.addEventListener("scroll", () => { if (window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+    window.addEventListener("scroll", () => { if (window.scrollY) window.scrollTo(0,0); }, { passive: true });
+
+    // Liste Yükle: yukarıdan aşağı sürükleyip kapatma
+    (() => {
+      const sheet = document.querySelector(".catalog-sheet");
+      const top = document.querySelector(".catalog-top");
+      if (!sheet || !top) return;
+      let startY = null, dy = 0;
+      top.addEventListener("touchstart", e => {
+        if (e.target.closest("input,button")) return;
+        startY = e.touches[0].clientY; dy = 0; sheet.style.transition = "none";
+      }, { passive: true });
+      top.addEventListener("touchmove", e => {
+        if (startY === null) return;
+        dy = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      const end = () => {
+        if (startY === null) return;
+        sheet.style.transition = "";
+        if (dy > 90) {
+          sheet.style.transform = "translateY(105%)";
+          setTimeout(() => { $("catalogSheet").classList.remove("open"); sheet.style.transform = ""; }, 200);
+        } else sheet.style.transform = "";
+        startY = null; dy = 0;
+      };
+      top.addEventListener("touchend", end);
+      top.addEventListener("touchcancel", end);
+    })();
   </script>
 </body>
 </html>
