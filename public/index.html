@@ -1,114 +1,727 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16a34a">
-<link rel="manifest" href="/manifest.json">
-<title>Market Listesi</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f7f3;color:#14261a}
-header{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
-h1{margin:0;font-size:26px}.sub{opacity:.9;margin-top:4px}
-.bar{height:10px;background:#ffffff44;border-radius:99px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:.3s}
-main{max-width:720px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #00000012}
-input,select{width:100%;padding:13px;border:1.5px solid #dbe7dc;border-radius:12px;font-size:16px;margin:6px 0}
-.row{display:flex;gap:8px}.row>*{flex:1}
-button{border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
-.add{background:#16a34a;color:#fff;width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
-.chip{background:#eaf6ec;padding:8px 11px;border-radius:99px;font-size:14px;cursor:pointer}
-.chip:active{background:#bbf7d0}
-.cat{font-weight:800;font-size:17px;margin:4px 0 10px}
-.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef3ee}
-.check{width:30px;height:30px;border-radius:50%;border:2px solid #16a34a;background:#fff;flex:none;font-size:16px;padding:0}
-.done .check{background:#16a34a;color:#fff}.done .name{text-decoration:line-through;opacity:.55}
-.name{flex:1;font-weight:600}.qty{background:#eaf6ec;border-radius:99px;padding:4px 9px;font-weight:700;font-size:14px}
-.badge{font-size:12px;font-weight:800;border-radius:99px;padding:4px 8px;background:#fef3c7;color:#92400e}
-.done .badge{background:#dcfce7;color:#166534}
-.del{background:none;color:#dc2626;padding:6px;font-size:18px}
-h2{font-size:20px;margin:20px 4px 10px}.empty{text-align:center;opacity:.6;padding:22px}
-small{opacity:.65}
-</style></head><body>
-<header><h1>🛒 Market Listesi</h1><div class="sub" id="summary">Yükleniyor…</div><div class="bar"><i id="prog"></i></div></header>
-<main>
-<section class="card">
-<b>Ürün ekle</b>
-<input id="search" placeholder="Ürün ara veya yaz: domates, süt, deterjan…">
-<div class="chips" id="chips"></div>
-<div class="row">
-<select id="cat"></select>
-</div>
-<div class="row">
-<input id="qty" type="number" step="0.5" min="0" value="1">
-<select id="unit"><option>kg</option><option>adet</option><option>paket</option><option>litre</option><option>gram</option><option>demet</option><option>kutu</option><option>şişe</option></select>
-</div>
-<div class="chips" id="quick"></div>
-<input id="note" placeholder="Not (isteğe bağlı): az yağlı olsun">
-<button class="add" onclick="addItem()">+ Listeye Ekle</button>
-</section>
-<h2>📋 Alınacaklar</h2><div id="todo"></div>
-<h2>✅ Alınanlar</h2><div id="done"></div>
-<p><small>Liste otomatik yenilenir. Aynı linki açan herkes aynı listeyi görür.</small></p>
-</main>
-<script>
-const CATALOG={
-"🥦 Sebze":["Domates","Salatalık","Patates","Soğan","Sarımsak","Sivri Biber","Dolmalık Biber","Kapya Biber","Patlıcan","Kabak","Havuç","Marul","Maydanoz","Dereotu","Taze Nane","Roka","Ispanak","Pırasa","Karnabahar","Brokoli","Lahana","Turp","Pancar","Mantar","Taze Fasulye","Bezelye","Mısır","Limon","Zencefil"],
-"🍎 Meyve":["Elma","Armut","Muz","Portakal","Mandalina","Üzüm","Çilek","Kiraz","Şeftali","Kayısı","Erik","Karpuz","Kavun","Ananas","Kivi","Avokado","Nar","Ayva","İncir","Hurma"],
-"🧀 Süt & Kahvaltılık":["Süt","Yoğurt","Ayran","Kefir","Beyaz Peynir","Kaşar Peyniri","Lor","Tulum Peyniri","Krem Peynir","Labne","Tereyağı","Margarin","Yumurta","Siyah Zeytin","Yeşil Zeytin","Bal","Reçel","Pekmez","Tahin","Fındık Ezmesi","Çikolatalı Krema","Sucuk","Salam","Sosis","Pastırma"],
-"🥩 Et & Tavuk & Balık":["Kıyma","Kuşbaşı","Biftek","Pirzola","Tavuk Göğsü","Tavuk But","Bütün Tavuk","Kanat","Hamsi","Levrek","Çipura","Somon","Köfte","Ciğer"],
-"🍚 Kuru Gıda":["Pirinç","Bulgur","Makarna","Un","Şeker","Tuz","Kırmızı Mercimek","Yeşil Mercimek","Nohut","Kuru Fasulye","Barbunya","Şehriye","İrmik","Nişasta","Yulaf","Kuskus"],
-"🫒 Yağ & Sos & Baharat":["Ayçiçek Yağı","Zeytinyağı","Domates Salçası","Biber Salçası","Ketçap","Mayonez","Sirke","Nar Ekşisi","Karabiber","Pul Biber","Kimyon","Kuru Nane","Kekik","Tarçın","Köri","Zerdeçal"],
-"🍞 Ekmek & Unlu Mamul":["Ekmek","Tam Buğday Ekmeği","Pide","Lavaş","Yufka","Simit","Poğaça","Börek","Kek","Kurabiye","Galeta"],
-"🥤 İçecek":["Su","Maden Suyu","Gazoz","Kola","Meyve Suyu","Çay","Türk Kahvesi","Filtre Kahve","Nescafe"],
-"🍫 Atıştırmalık":["Çikolata","Bisküvi","Kraker","Cips","Fındık","Ceviz","Badem","Fıstık","Leblebi","Çekirdek","Kuru Üzüm","Kuru Kayısı","Dondurma","Gofret"],
-"🧊 Dondurulmuş & Konserve":["Dondurulmuş Pizza","Patates Kızartması","Milföy","Mantı","Hazır Çorba","Ton Balığı","Konserve Mısır","Konserve Bezelye"],
-"🧴 Temizlik":["Çamaşır Deterjanı","Yumuşatıcı","Bulaşık Deterjanı","Bulaşık Makinesi Tableti","Çamaşır Suyu","Yüzey Temizleyici","Cam Sil","Kireç Çözücü","Yağ Çözücü","Tuvalet Kağıdı","Kağıt Havlu","Peçete","Islak Mendil","Çöp Poşeti","Sünger","Eldiven"],
-"🧼 Kişisel Bakım":["Şampuan","Duş Jeli","Sabun","Diş Macunu","Diş Fırçası","Deodorant","Tıraş Köpüğü","Tıraş Bıçağı","Pamuk","Kolonya","Krem","Ped","Bebek Bezi","Bebek Maması"],
-"📦 Diğer":[]};
-let items=[];
-const $=id=>document.getElementById(id);
-$("cat").innerHTML=Object.keys(CATALOG).map(c=>`<option>${c}</option>`).join("");
-$("quick").innerHTML=[0.5,1,2,3,5,10].map(n=>`<span class="chip" onclick="qty.value=${n}">${n}</span>`).join("");
-function renderChips(){
- const q=$("search").value.trim().toLocaleLowerCase("tr");
- let out=[];
- for(const [cat,list] of Object.entries(CATALOG)) for(const p of list)
-   if(!q||p.toLocaleLowerCase("tr").includes(q)) out.push([p,cat]);
- $("chips").innerHTML=out.slice(0,q?24:18).map(([p,c])=>
-  `<span class="chip" onclick="pick('${p.replace(/'/g,"\\'")}','${c}')">${p}</span>`).join("");
-}
-function pick(p,c){$("search").value=p;$("cat").value=c;renderChips()}
-$("search").addEventListener("input",()=>{
- const v=$("search").value.trim().toLocaleLowerCase("tr");
- for(const [cat,list] of Object.entries(CATALOG))
-  if(list.some(p=>p.toLocaleLowerCase("tr")===v)) $("cat").value=cat;
- renderChips();
-});
-async function load(){try{items=await(await fetch("/api/items")).json()}catch(e){items=[]}render()}
-async function save(){await fetch("/api/items",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(items)});render()}
-function addItem(){
- const name=$("search").value.trim(); if(!name)return alert("Önce ürün yaz veya seç");
- items.push({id:Date.now(),name,cat:$("cat").value,qty:$("qty").value||1,unit:$("unit").value,note:$("note").value.trim(),done:false});
- $("search").value="";$("note").value="";renderChips();save();
-}
-function toggle(id){const i=items.find(x=>x.id===id);i.done=!i.done;save()}
-function del(id){items=items.filter(x=>x.id!==id);save()}
-function group(list){
- if(!list.length)return `<div class="card empty">Burada ürün yok</div>`;
- const g={}; list.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));
- return Object.entries(g).map(([cat,arr])=>`<section class="card"><div class="cat">${cat} <small>(${arr.length})</small></div>`+
-  arr.map(i=>`<div class="item ${i.done?"done":""}">
-   <button class="check" onclick="toggle(${i.id})">${i.done?"✓":""}</button>
-   <div class="name">${i.name}${i.note?`<br><small>${i.note}</small>`:""}</div>
-   <span class="qty">${i.qty} ${i.unit}</span>
-   <span class="badge">${i.done?"Alındı":"Alınacak"}</span>
-   <button class="del" onclick="del(${i.id})">×</button></div>`).join("")+"</section>").join("");
-}
-function render(){
- const todo=items.filter(i=>!i.done),done=items.filter(i=>i.done);
- $("todo").innerHTML=group(todo);$("done").innerHTML=group(done);
- $("summary").textContent=items.length?`${todo.length} ürün alınacak • ${done.length} ürün alındı`:"Liste boş, ürün ekleyin";
- $("prog").style.width=items.length?(done.length/items.length*100)+"%":"0";
-}
-renderChips();load();setInterval(load,10000);
-</script></body></html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#15803d">
+  <link rel="manifest" href="/manifest.json">
+  <title>Market Listesi</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-2: #eef4ef;
+      --text: #0f2417;
+      --muted: #52685a;
+      --border: #dce7de;
+      --primary: #15803d;
+      --primary-600: #166534;
+      --primary-soft: rgba(21, 128, 61, 0.12);
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --danger: #dc2626;
+      --shadow: 0 10px 30px -12px rgba(15, 36, 23, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b120e;
+        --surface: #121d17;
+        --surface-2: #192820;
+        --text: #e8f1eb;
+        --muted: #93a99b;
+        --border: #24382d;
+        --primary: #22c55e;
+        --primary-600: #16a34a;
+        --primary-soft: rgba(34, 197, 94, 0.16);
+        --warn-bg: rgba(245, 158, 11, 0.18);
+        --warn-fg: #fcd34d;
+        --ok-bg: rgba(34, 197, 94, 0.18);
+        --ok-fg: #86efac;
+        --danger: #f87171;
+        --shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(135deg, rgba(21, 128, 61, 0.96), rgba(20, 83, 45, 0.96));
+      color: #fff;
+      padding: calc(16px + env(safe-area-inset-top)) 18px 16px;
+      border-radius: 0 0 26px 26px;
+      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    .sub {
+      margin-top: 6px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    main {
+      max-width: 760px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input:focus, select:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row.qty-row {
+      grid-template-columns: 110px 1fr;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 12px;
+      max-height: 114px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quick-qty {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .quick-qty .chip {
+      padding: 5px 11px;
+      font-size: 12.5px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -8px rgba(21, 128, 61, 0.7);
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin: 16px 0 12px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 4px 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+    .cat-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .cat-count {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .item:first-of-type { border-top: 0; padding-top: 4px; }
+
+    .check {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      flex: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .check:active { transform: scale(0.92); }
+
+    .done .check {
+      background: var(--primary);
+    }
+
+    .meta { flex: 1; min-width: 0; }
+    .name { font-weight: 700; font-size: 15px; word-break: break-word; }
+    .note { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .done .name { text-decoration: line-through; opacity: 0.55; }
+
+    .qty {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      white-space: nowrap;
+    }
+
+    .done .badge {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .del {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .del:hover { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 12px;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 18px 0 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <h1><span>🛒</span> Market Listesi</h1>
+        <span class="sync-pill" id="syncStatus">Bağlanıyor…</span>
+      </div>
+      <div class="sub" id="summary">Yükleniyor…</div>
+      <div class="bar"><i id="prog"></i></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Ürün ekle</span>
+        <span class="cat-count" id="catalogHint">Hızlı katalog</span>
+      </div>
+
+      <div class="field">
+        <input id="search" placeholder="Ürün ara veya yaz: domates, süt, deterjan…" autocomplete="off">
+      </div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="row">
+        <select id="cat"></select>
+        <input id="note" placeholder="Not (isteğe bağlı): az yağlı">
+      </div>
+
+      <div class="row qty-row">
+        <input id="qty" type="number" step="0.5" min="0.5" value="1">
+        <select id="unit">
+          <option>kg</option><option>adet</option><option>paket</option><option>litre</option>
+          <option>gram</option><option>demet</option><option>kutu</option><option>şişe</option>
+        </select>
+      </div>
+
+      <div class="quick-qty" id="quick"></div>
+
+      <button class="btn-primary" id="addBtn" onclick="addItem()">+ Listeye Ekle</button>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabTodo" onclick="setView('todo')">📋 Alınacaklar</button>
+      <button class="tab" id="tabDone" onclick="setView('done')">✅ Alınanlar</button>
+    </div>
+
+    <div id="listContainer"></div>
+
+    <p class="footer-note">Liste 10 saniyede bir otomatik yenilenir. Aynı bağlantıyı açan herkes ortak listeyi görür.</p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATALOG = {
+      "🥦 Sebze": ["Domates","Salatalık","Patates","Soğan","Sarımsak","Sivri Biber","Dolmalık Biber","Kapya Biber","Patlıcan","Kabak","Havuç","Marul","Maydanoz","Dereotu","Taze Nane","Roka","Ispanak","Pırasa","Karnabahar","Brokoli","Lahana","Turp","Pancar","Mantar","Taze Fasulye","Bezelye","Mısır","Limon","Zencefil"],
+      "🍎 Meyve": ["Elma","Armut","Muz","Portakal","Mandalina","Üzüm","Çilek","Kiraz","Şeftali","Kayısı","Erik","Karpuz","Kavun","Ananas","Kivi","Avokado","Nar","Ayva","İncir","Hurma"],
+      "🧀 Süt & Kahvaltılık": ["Süt","Yoğurt","Ayran","Kefir","Beyaz Peynir","Kaşar Peyniri","Lor","Tulum Peyniri","Krem Peynir","Labne","Tereyağı","Margarin","Yumurta","Siyah Zeytin","Yeşil Zeytin","Bal","Reçel","Pekmez","Tahin","Fındık Ezmesi","Çikolatalı Krema","Sucuk","Salam","Sosis","Pastırma"],
+      "🥩 Et & Tavuk & Balık": ["Kıyma","Kuşbaşı","Biftek","Pirzola","Tavuk Göğsü","Tavuk But","Bütün Tavuk","Kanat","Hamsi","Levrek","Çipura","Somon","Köfte","Ciğer"],
+      "🍚 Kuru Gıda": ["Pirinç","Bulgur","Makarna","Un","Şeker","Tuz","Kırmızı Mercimek","Yeşil Mercimek","Nohut","Kuru Fasulye","Barbunya","Şehriye","İrmik","Nişasta","Yulaf","Kuskus"],
+      "🫒 Yağ & Sos & Baharat": ["Ayçiçek Yağı","Zeytinyağı","Domates Salçası","Biber Salçası","Ketçap","Mayonez","Sirke","Nar Ekşisi","Karabiber","Pul Biber","Kimyon","Kuru Nane","Kekik","Tarçın","Köri","Zerdeçal"],
+      "🍞 Ekmek & Unlu Mamul": ["Ekmek","Tam Buğday Ekmeği","Pide","Lavaş","Yufka","Simit","Poğaça","Börek","Kek","Kurabiye","Galeta"],
+      "🥤 İçecek": ["Su","Maden Suyu","Gazoz","Kola","Meyve Suyu","Çay","Türk Kahvesi","Filtre Kahve","Nescafe"],
+      "🍫 Atıştırmalık": ["Çikolata","Bisküvi","Kraker","Cips","Fındık","Ceviz","Badem","Fıstık","Leblebi","Çekirdek","Kuru Üzüm","Kuru Kayısı","Dondurma","Gofret"],
+      "🧊 Dondurulmuş & Konserve": ["Dondurulmuş Pizza","Patates Kızartması","Milföy","Mantı","Hazır Çorba","Ton Balığı","Konserve Mısır","Konserve Bezelye"],
+      "🧴 Temizlik": ["Çamaşır Deterjanı","Yumuşatıcı","Bulaşık Deterjanı","Bulaşık Makinesi Tableti","Çamaşır Suyu","Yüzey Temizleyici","Cam Sil","Kireç Çözücü","Yağ Çözücü","Tuvalet Kağıdı","Kağıt Havlu","Peçete","Islak Mendil","Çöp Poşeti","Sünger","Eldiven"],
+      "🧼 Kişisel Bakım": ["Şampuan","Duş Jeli","Sabun","Diş Macunu","Diş Fırçası","Deodorant","Tıraş Köpüğü","Tıraş Bıçağı","Pamuk","Kolonya","Krem","Ped","Bebek Bezi","Bebek Maması"],
+      "📦 Diğer": []
+    };
+
+    let items = [];
+    let activeView = "todo";
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function setSync(label) {
+      $("syncStatus").textContent = label;
+    }
+
+    function setView(view) {
+      activeView = view;
+      $("tabTodo").classList.toggle("active", view === "todo");
+      $("tabDone").classList.toggle("active", view === "done");
+      renderList();
+    }
+
+    $("cat").innerHTML = Object.keys(CATALOG).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    $("quick").innerHTML = [0.5, 1, 2, 3, 5, 10].map(n =>
+      `<button type="button" class="chip" onclick="setQty(${n})">${n}</button>`
+    ).join("");
+
+    function setQty(n) {
+      $("qty").value = n;
+      showToast(`Miktar: ${n}`);
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderChips() {
+      const q = $("search").value.trim().toLocaleLowerCase("tr");
+      const out = [];
+      for (const [cat, list] of Object.entries(CATALOG)) {
+        for (const p of list) {
+          if (!q || p.toLocaleLowerCase("tr").includes(q)) out.push([p, cat]);
+        }
+      }
+      $("catalogHint").textContent = q ? `${out.length} eşleşme` : "Hızlı katalog";
+      $("chips").innerHTML = out.slice(0, q ? 24 : 18).map(([p, c]) => {
+        const isActive = $("search").value.trim().toLocaleLowerCase("tr") === p.toLocaleLowerCase("tr");
+        return `<button type="button" class="chip ${isActive ? "active" : ""}" onclick="pick('${esc(p)}','${esc(c)}')">${esc(p)}</button>`;
+      }).join("");
+    }
+
+    function pick(p, c) {
+      $("search").value = p;
+      $("cat").value = c;
+      renderChips();
+      $("qty").focus();
+    }
+
+    $("search").addEventListener("input", () => {
+      const v = $("search").value.trim().toLocaleLowerCase("tr");
+      for (const [cat, list] of Object.entries(CATALOG)) {
+        if (list.some(p => p.toLocaleLowerCase("tr") === v)) $("cat").value = cat;
+      }
+      renderChips();
+    });
+
+    $("search").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addItem();
+      }
+    });
+
+    async function load() {
+      setSync("Yenileniyor…");
+      try {
+        const res = await fetch("/api/items", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        items = await res.json();
+        setSync("Güncel");
+      } catch {
+        setSync("Çevrimdışı / Hata");
+      }
+      render();
+    }
+
+    async function save() {
+      setSync("Kaydediliyor…");
+      render();
+      try {
+        const res = await fetch("/api/items", {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(items)
+        });
+        if (!res.ok) throw new Error();
+        setSync("Kaydedildi");
+      } catch {
+        setSync("Kayıt hatası");
+        showToast("Sunucuya kaydedilemedi");
+      }
+    }
+
+    function addItem() {
+      const name = $("search").value.trim();
+      if (!name) {
+        $("search").focus();
+        showToast("Önce bir ürün yazın veya seçin");
+        return;
+      }
+      const qty = Math.max(0.5, parseFloat($("qty").value) || 1);
+      items.unshift({
+        id: Date.now(),
+        name,
+        cat: $("cat").value,
+        qty,
+        unit: $("unit").value,
+        note: $("note").value.trim(),
+        done: false
+      });
+      $("search").value = "";
+      $("note").value = "";
+      $("qty").value = 1;
+      renderChips();
+      showToast(`${name} eklendi`);
+      save();
+    }
+
+    function toggle(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      showToast(item.done ? `${item.name} alındı` : `${item.name} alınacaklara döndü`);
+      save();
+    }
+
+    function del(id) {
+      const item = items.find(x => x.id === id);
+      items = items.filter(x => x.id !== id);
+      if (item) showToast(`${item.name} silindi`);
+      save();
+    }
+
+    function clearDone() {
+      const count = items.filter(i => i.done).length;
+      if (!count) return;
+      items = items.filter(i => !i.done);
+      showToast(`${count} alınan ürün temizlendi`);
+      save();
+    }
+
+    function groupHtml(list, isDoneSection) {
+      if (!list.length) {
+        return `<div class="card empty">${isDoneSection ? "Henüz alınan ürün yok." : "Alınacak ürün kalmadı 🎉"}</div>`;
+      }
+      const grouped = {};
+      for (const item of list) {
+        (grouped[item.cat] = grouped[item.cat] || []).push(item);
+      }
+      return Object.entries(grouped).map(([cat, arr]) => `
+        <section class="card">
+          <div class="cat-title">
+            <span>${esc(cat)}</span>
+            <span class="cat-count">${arr.length}</span>
+          </div>
+          ${arr.map(i => `
+            <div class="item ${i.done ? "done" : ""}">
+              <button type="button" class="check" aria-label="Durumu değiştir" onclick="toggle(${i.id})">${i.done ? "✓" : ""}</button>
+              <div class="meta">
+                <div class="name">${esc(i.name)}</div>
+                ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}
+              </div>
+              <span class="qty">${esc(i.qty)} ${esc(i.unit)}</span>
+              <span class="badge">${i.done ? "Alındı" : "Alınacak"}</span>
+              <button type="button" class="del" aria-label="Sil" onclick="del(${i.id})">×</button>
+            </div>
+          `).join("")}
+        </section>
+      `).join("");
+    }
+
+    function renderList() {
+      const todo = items.filter(i => !i.done);
+      const done = items.filter(i => i.done);
+
+      $("tabTodo").textContent = `📋 Alınacaklar (${todo.length})`;
+      $("tabDone").textContent = `✅ Alınanlar (${done.length})`;
+
+      const head = activeView === "todo"
+        ? `<div class="section-head"><h2>Alınacak Ürünler</h2></div>`
+        : `<div class="section-head"><h2>Alınan Ürünler</h2>${done.length ? `<button type="button" class="btn-ghost" onclick="clearDone()">Alınanları Temizle</button>` : ""}</div>`;
+
+      $("listContainer").innerHTML = head + groupHtml(activeView === "todo" ? todo : done, activeView === "done");
+    }
+
+    function render() {
+      const todo = items.filter(i => !i.done);
+      const done = items.filter(i => i.done);
+      $("summary").textContent = items.length
+        ? `${todo.length} ürün alınacak • ${done.length} ürün alındı`
+        : "Liste boş, yukarıdan ürün ekleyin";
+      $("prog").style.width = items.length ? `${(done.length / items.length) * 100}%` : "0%";
+      renderList();
+    }
+
+    renderChips();
+    load();
+    setInterval(load, 10000);
+  </script>
+</body>
+</html>
