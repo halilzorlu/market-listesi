@@ -35,26 +35,26 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      -webkit-overflow-scrolling: auto;
-    }
-
-    html {
+      min-height: 100%;
       background: #ffffff;
     }
 
     body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100lvh;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
 
     button, input, select {
@@ -121,10 +121,9 @@
     .sheet-wrap {
       max-width: 600px;
       width: 100%;
-      margin: -10px auto 0;
-      padding: 0 8px calc(76px + max(10px, env(safe-area-inset-bottom)));
+      margin: -20px auto 0;
+      padding: 0 8px 12px;
       flex: 1;
-      min-height: 0;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -137,26 +136,8 @@
       box-shadow: 0 8px 28px -12px rgba(45, 27, 105, 0.14), 0 1px 3px rgba(0, 0, 0, 0.04);
       overflow: hidden;
       flex: 1;
-      min-height: 0;
       display: flex;
       flex-direction: column;
-    }
-
-    .hero-header, .bottom-bar, .mini-tabs, .select-bar, .todo-toolbar, .clear-done-bar {
-      touch-action: none;
-    }
-
-    #mainContent, #foundContainer {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    #mainContent.no-scroll, #foundContainer.no-scroll {
-      overflow-y: hidden;
-      touch-action: none;
     }
 
     /* Tabs inside main card */
@@ -504,7 +485,7 @@
       z-index: 40;
       background: #ffffff;
       border-top: 1px solid var(--line);
-      padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
       box-shadow: 0 200px 0 0 #ffffff;
       transform: translate3d(0, 0, 0);
       -webkit-transform: translate3d(0, 0, 0);
@@ -1286,6 +1267,17 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+
+    /* Sabit yerleşim: sayfa kaymaz, yalnızca liste kayar */
+    html { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { position: fixed; inset: 0; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+    .sheet-wrap, .list-sheet { min-height: 0; }
+    .list-sheet > * { flex-shrink: 0; }
+    #mainContent, #foundContainer {
+      flex: 1 1 0 !important; min-height: 0; overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    }
+    #mainContent > *, #foundContainer > * { flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -1427,7 +1419,7 @@
       <div class="grid-qty">
         <div>
           <label class="field-label" for="editQty">Miktar</label>
-          <input id="editQty" class="input" type="number" inputmode="decimal" step="0.5" min="0.5">
+          <input id="editQty" class="input" type="number" inputmode="decimal" step="0.1" min="0.1">
         </div>
         <div>
           <label class="field-label" for="editUnit">Birim</label>
@@ -1646,7 +1638,9 @@
     function getEmoji(name, cat) {
       const low = String(name).toLocaleLowerCase("tr");
       for (const [k, em] of Object.entries(EMOJI_MAP)) {
-        if (low.includes(k)) return em === " flatbread" ? "🫓" : em;
+        // Kısa anahtarlar yalnızca tam kelime olarak eşleşir
+        const hit = k.length <= 3 ? low.split(/\s+/).includes(k) : low.includes(k);
+        if (hit) return em === " flatbread" ? "🫓" : em;
       }
       return (CATALOG[cat] && CATALOG[cat].emoji) || "🛒";
     }
@@ -1828,67 +1822,6 @@
       render();
     });
 
-
-    // Swipe down to close "Liste Yükle" sheet
-    (function enableCatalogSwipeClose() {
-      const sheet = $("catalogSheet").querySelector(".catalog-sheet");
-      const dragHandle = sheet.querySelector(".catalog-top");
-      const scroller = $("catalogList");
-      let startY = 0;
-      let deltaY = 0;
-      let dragging = false;
-
-      function onStart(e, fromHeader) {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (!fromHeader && scroller.scrollTop > 0) return;
-        startY = e.touches[0].clientY;
-        deltaY = 0;
-        dragging = true;
-        sheet.style.transition = "none";
-      }
-
-      function onMove(e) {
-        if (!dragging || !e.touches || e.touches.length !== 1) return;
-        const y = e.touches[0].clientY - startY;
-        if (y > 0) {
-          deltaY = y;
-          sheet.style.transform = `translate3d(0, ${y}px, 0)`;
-          if (e.cancelable) e.preventDefault();
-        } else if (deltaY > 0) {
-          deltaY = 0;
-          sheet.style.transform = "";
-        }
-      }
-
-      function onEnd() {
-        if (!dragging) return;
-        dragging = false;
-        sheet.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
-        if (deltaY > 90) {
-          sheet.style.transform = "translate3d(0, 100%, 0)";
-          setTimeout(() => {
-            $("catalogSheet").classList.remove("open");
-            sheet.style.transform = "";
-            sheet.style.transition = "";
-          }, 180);
-        } else {
-          sheet.style.transform = "";
-          setTimeout(() => { sheet.style.transition = ""; }, 200);
-        }
-        deltaY = 0;
-      }
-
-      dragHandle.addEventListener("touchstart", e => onStart(e, true), { passive: true });
-      dragHandle.addEventListener("touchmove", onMove, { passive: false });
-      dragHandle.addEventListener("touchend", onEnd);
-      dragHandle.addEventListener("touchcancel", onEnd);
-
-      scroller.addEventListener("touchstart", e => onStart(e, false), { passive: true });
-      scroller.addEventListener("touchmove", onMove, { passive: false });
-      scroller.addEventListener("touchend", onEnd);
-      scroller.addEventListener("touchcancel", onEnd);
-    })();
-
     $("catalogDoneBtn").addEventListener("click", () => {
       $("catalogSheet").classList.remove("open");
     });
@@ -2007,6 +1940,8 @@
         $("syncDot").className = "sync-badge-dot offline";
         if (manual) showToast("Yerel modda güncellendi");
       }
+      // Taslak yazılırken arka plan yenilemesi odağı bozmasın
+      if (!manual && document.activeElement?.classList.contains("draft-input")) return;
       render();
     }
 
@@ -2582,7 +2517,7 @@
       const name = $("editName").value.trim();
       if (!name) return showToast("Ürün adı boş olamaz");
       it.name = name;
-      it.qty = Math.max(0.5, Math.round((parseFloat($("editQty").value) || 1) * 10) / 10);
+      it.qty = Math.max(0.1, Math.round((parseFloat($("editQty").value) || 1) * 10) / 10);
       it.unit = $("editUnit").value;
       it.cat = $("editCat").value;
       it.note = $("editNote").value.trim();
@@ -2622,7 +2557,6 @@
 
     // Renders
     function renderFoundScreen() {
-      setTimeout(syncInnerScrollLock, 30);
       $("foundCountBadge").textContent = `${foundItems.length} Ürün`;
       $("foundContainer").innerHTML = foundItems.map((f, idx) => `
         <div class="found-section">
@@ -2675,6 +2609,7 @@
       $("clearDoneBar").style.display = (activeTab === "done" && done.length) ? "flex" : "none";
 
       if (activeTab === "draft") {
+        $("todoToolbar").style.display = "none";
         ensureTrailingEmptyRow();
         $("mainContent").innerHTML = draftRows.map(r => {
           const isEmpty = r.text.trim() === "";
@@ -2689,7 +2624,6 @@
           `;
         }).join("");
         renderSelectBar();
-        requestAnimationFrame(syncInnerScrollLock);
         return;
       }
 
@@ -2758,20 +2692,7 @@
       } else {
         $("mainContent").innerHTML = list.map(renderSavedRow).join("");
       }
-      requestAnimationFrame(syncInnerScrollLock);
     }
-
-
-    function syncInnerScrollLock() {
-      ["mainContent", "foundContainer"].forEach(id => {
-        const el = $(id);
-        if (!el) return;
-        const canScroll = el.scrollHeight > el.clientHeight + 2;
-        el.classList.toggle("no-scroll", !canScroll);
-      });
-    }
-
-    window.addEventListener("resize", syncInnerScrollLock);
 
     // Prevent bottom bar from jumping/floating when iPhone keyboard opens
     let kbBlurTimer = null;
