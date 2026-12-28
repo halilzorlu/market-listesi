@@ -35,26 +35,26 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
+    html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: auto;
+    }
+
+    html {
       background: #ffffff;
     }
 
     body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      min-height: 100lvh;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
 
     button, input, select {
@@ -122,8 +122,9 @@
       max-width: 600px;
       width: 100%;
       margin: -20px auto 0;
-      padding: 0 8px 12px;
+      padding: 0 8px 10px;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -136,8 +137,17 @@
       box-shadow: 0 8px 28px -12px rgba(45, 27, 105, 0.14), 0 1px 3px rgba(0, 0, 0, 0.04);
       overflow: hidden;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+    }
+
+    #mainContent, #foundContainer {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Tabs inside main card */
@@ -477,18 +487,13 @@
 
     /* Physically pinned bottom bar for iPhone 15 & iPhone 16 Pro (zero gray gap below!) */
     .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      flex: none;
       width: 100%;
       z-index: 40;
       background: #ffffff;
       border-top: 1px solid var(--line);
       padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
       box-shadow: 0 200px 0 0 #ffffff;
-      transform: translate3d(0, 0, 0);
-      -webkit-transform: translate3d(0, 0, 0);
     }
 
     body.kb-open .bottom-bar {
@@ -1808,6 +1813,67 @@
       renderCatalogSheet();
       render();
     });
+
+
+    // Swipe down to close "Liste Yükle" sheet
+    (function enableCatalogSwipeClose() {
+      const sheet = $("catalogSheet").querySelector(".catalog-sheet");
+      const dragHandle = sheet.querySelector(".catalog-top");
+      const scroller = $("catalogList");
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+
+      function onStart(e, fromHeader) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (!fromHeader && scroller.scrollTop > 0) return;
+        startY = e.touches[0].clientY;
+        deltaY = 0;
+        dragging = true;
+        sheet.style.transition = "none";
+      }
+
+      function onMove(e) {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        const y = e.touches[0].clientY - startY;
+        if (y > 0) {
+          deltaY = y;
+          sheet.style.transform = `translate3d(0, ${y}px, 0)`;
+          if (e.cancelable) e.preventDefault();
+        } else if (deltaY > 0) {
+          deltaY = 0;
+          sheet.style.transform = "";
+        }
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+        if (deltaY > 90) {
+          sheet.style.transform = "translate3d(0, 100%, 0)";
+          setTimeout(() => {
+            $("catalogSheet").classList.remove("open");
+            sheet.style.transform = "";
+            sheet.style.transition = "";
+          }, 180);
+        } else {
+          sheet.style.transform = "";
+          setTimeout(() => { sheet.style.transition = ""; }, 200);
+        }
+        deltaY = 0;
+      }
+
+      dragHandle.addEventListener("touchstart", e => onStart(e, true), { passive: true });
+      dragHandle.addEventListener("touchmove", onMove, { passive: false });
+      dragHandle.addEventListener("touchend", onEnd);
+      dragHandle.addEventListener("touchcancel", onEnd);
+
+      scroller.addEventListener("touchstart", e => onStart(e, false), { passive: true });
+      scroller.addEventListener("touchmove", onMove, { passive: false });
+      scroller.addEventListener("touchend", onEnd);
+      scroller.addEventListener("touchcancel", onEnd);
+    })();
 
     $("catalogDoneBtn").addEventListener("click", () => {
       $("catalogSheet").classList.remove("open");
