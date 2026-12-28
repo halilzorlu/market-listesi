@@ -51,6 +51,8 @@
     body {
       margin: 0;
       padding: 0;
+      height: 100vh;
+      height: var(--app-h, 100dvh);
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg);
@@ -60,7 +62,7 @@
       display: flex;
       flex-direction: column;
       position: fixed;
-      inset: 0;
+      top: 0; left: 0; right: 0;
     }
 
     button, input, select {
@@ -484,6 +486,7 @@
 
     /* Fixed Bottom Bar (iOS Safari keyboard-safe!) */
     .bottom-bar {
+      position: relative;
       flex: none;
       width: 100%;
       z-index: 30;
@@ -943,9 +946,7 @@
     }
 
     .catalog-sheet { transition: transform 0.22s ease; will-change: transform; }
-    .catalog-top {
-      touch-action: none;
-      cursor: grab;
+    .catalog-top { touch-action: none; cursor: grab;
       padding: 12px 18px 10px;
       border-bottom: 1px solid var(--line);
       flex: none;
@@ -1332,7 +1333,7 @@
   </main>
 
   <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar">
+  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v4</div>
     <div class="bottom-inner" id="bottomScreen1">
       <div class="bottom-two">
         <button type="button" class="btn-outline-purple" id="loadListBtn">
@@ -2723,40 +2724,32 @@
     load();
     setInterval(() => { if (!localMode) load(); }, 10000);
 
-    document.addEventListener("touchmove", e => {
-      const sc = e.target.closest("#mainContent,.catalog-scroll,#altList,.wheel-scroller,.templates-row,.catalog-cat-pills,.unit-pills-bar,textarea");
-      if (!sc) { e.preventDefault(); return; }
-      if (sc.scrollHeight <= sc.clientHeight && sc.scrollWidth <= sc.clientWidth) e.preventDefault();
-    }, { passive: false });
-    window.addEventListener("scroll", () => { if (window.scrollY) window.scrollTo(0,0); }, { passive: true });
-
-    // Liste Yükle: yukarıdan aşağı sürükleyip kapatma
-    (() => {
-      const sheet = document.querySelector(".catalog-sheet");
-      const top = document.querySelector(".catalog-top");
-      if (!sheet || !top) return;
-      let startY = null, dy = 0;
-      top.addEventListener("touchstart", e => {
-        if (e.target.closest("input,button")) return;
-        startY = e.touches[0].clientY; dy = 0; sheet.style.transition = "none";
-      }, { passive: true });
-      top.addEventListener("touchmove", e => {
-        if (startY === null) return;
-        dy = Math.max(0, e.touches[0].clientY - startY);
-        sheet.style.transform = `translateY(${dy}px)`;
-      }, { passive: true });
-      const end = () => {
-        if (startY === null) return;
-        sheet.style.transition = "";
-        if (dy > 90) {
-          sheet.style.transform = "translateY(105%)";
-          setTimeout(() => { $("catalogSheet").classList.remove("open"); sheet.style.transform = ""; }, 200);
-        } else sheet.style.transform = "";
-        startY = null; dy = 0;
-      };
-      top.addEventListener("touchend", end);
-      top.addEventListener("touchcancel", end);
-    })();
+    // Telefon yüksekliğini kilitle: klavye açılıp kapanınca sayfa kaymasın
+    let appH=0;
+    const setAppH=(force)=>{const h=window.innerHeight;if(force||h>appH){appH=h;
+      document.documentElement.style.setProperty("--app-h",h+"px");}};
+    setAppH(true);
+    window.addEventListener("resize",()=>{const ae=document.activeElement;
+      if(!ae||ae.tagName!=="INPUT")setAppH();});
+    window.addEventListener("orientationchange",()=>setTimeout(()=>setAppH(true),300));
+    document.addEventListener("touchmove",e=>{
+      const sc=e.target.closest("#mainContent,.catalog-scroll,#altList,.wheel-scroller,.templates-row,.catalog-cat-pills,.unit-pills-bar,textarea");
+      if(!sc){e.preventDefault();return;}
+      if(sc.scrollHeight<=sc.clientHeight&&sc.scrollWidth<=sc.clientWidth)e.preventDefault();
+    },{passive:false});
+    window.addEventListener("scroll",()=>{if(window.scrollY)window.scrollTo(0,0);},{passive:true});
+    // Liste Yükle: aşağı sürükleyip kapatma
+    (()=>{const sheet=document.querySelector(".catalog-sheet"),top=document.querySelector(".catalog-top");
+      if(!sheet||!top)return;let startY=null,dy=0;
+      top.addEventListener("touchstart",e=>{if(e.target.closest("input,button"))return;
+        startY=e.touches[0].clientY;dy=0;sheet.style.transition="none";},{passive:true});
+      top.addEventListener("touchmove",e=>{if(startY===null)return;
+        dy=Math.max(0,e.touches[0].clientY-startY);sheet.style.transform=`translateY(${dy}px)`;},{passive:true});
+      const end=()=>{if(startY===null)return;sheet.style.transition="";
+        if(dy>90){sheet.style.transform="translateY(105%)";
+          setTimeout(()=>{$("catalogSheet").classList.remove("open");sheet.style.transform="";},200);}
+        else sheet.style.transform="";startY=null;dy=0;};
+      top.addEventListener("touchend",end);top.addEventListener("touchcancel",end);})();
   </script>
 </body>
 </html>
