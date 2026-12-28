@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#6d28d9">
+  <meta name="theme-color" content="#6c2ef5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -38,7 +38,11 @@
     html {
       margin: 0;
       padding: 0;
-      background: #6d28d9;
+      background:
+        radial-gradient(ellipse 65% 110% at 55% 0%, #f06ec4 0%, rgba(240, 110, 196, 0.35) 55%, transparent 80%),
+        radial-gradient(circle at 98% 55%, #fde68a 0%, rgba(253, 230, 138, 0.72) 26%, transparent 65%),
+        linear-gradient(120deg, #6c2ef5 0%, #8f57f7 52%, #d8a5eb 100%) no-repeat top / 100% 200px,
+        #f6f5fa;
     }
 
     body {
@@ -69,8 +73,9 @@
     /* Vibrant Purple-to-Warm-Yellow Gradient Header */
     .hero-header {
       background:
-        radial-gradient(circle at 98% 65%, #fde68a 0%, rgba(253, 230, 138, 0.72) 22%, rgba(244, 114, 182, 0.25) 48%, transparent 72%),
-        linear-gradient(135deg, #6d28d9 0%, #8b5cf6 52%, #a78bfa 100%);
+        radial-gradient(ellipse 65% 130% at 55% -15%, #f06ec4 0%, rgba(240, 110, 196, 0.32) 55%, transparent 80%),
+        radial-gradient(circle at 99% 70%, #fde68a 0%, rgba(253, 230, 138, 0.75) 26%, transparent 64%),
+        linear-gradient(120deg, #6c2ef5 0%, #8f57f7 52%, #d8a5eb 100%);
       color: #ffffff;
       padding: calc(12px + env(safe-area-inset-top)) 16px 38px;
       position: relative;
@@ -104,9 +109,9 @@
 
     .header-title {
       margin: 0;
-      font-size: 18.5px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0;
       text-align: center;
       flex: 1;
       white-space: nowrap;
@@ -149,9 +154,9 @@
     .mini-tab {
       border: 0;
       background: transparent;
-      padding: 12px 6px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 11px 6px;
+      font-size: 13.5px;
+      font-weight: 500;
       color: var(--muted);
       position: relative;
       white-space: nowrap;
@@ -159,7 +164,7 @@
 
     .mini-tab.active {
       color: var(--purple);
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .mini-tab.active::after {
@@ -191,14 +196,14 @@
       background: transparent;
       padding: 2px 0;
       color: var(--muted);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
     }
     .select-all-btn.has-sel { color: var(--text); }
 
     .selected-count {
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text);
       white-space: nowrap;
     }
@@ -253,7 +258,7 @@
       border: 0;
       background: transparent;
       font-size: 16px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--text);
       padding: 6px 0;
       outline: none;
@@ -291,8 +296,8 @@
     }
 
     .saved-name {
-      font-size: 15.5px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 400;
       color: var(--text);
       line-height: 1.25;
       word-break: break-word;
@@ -473,7 +478,7 @@
       font-size: 14px;
     }
 
-    /* Fixed Bottom Bar */
+    /* Fixed Bottom Bar (iOS Safari keyboard-safe!) */
     .bottom-bar {
       position: fixed;
       left: 0;
@@ -483,6 +488,20 @@
       background: #ffffff;
       border-top: 1px solid var(--line);
       padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.2s ease, opacity 0.16s ease;
+    }
+
+    body.kb-open .bottom-bar {
+      transform: translate3d(0, 130%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.kb-open {
+      padding-bottom: 18px;
     }
 
     .bottom-inner {
@@ -2666,6 +2685,40 @@
       } else {
         $("mainContent").innerHTML = list.map(renderSavedRow).join("");
       }
+    }
+
+    // Prevent bottom bar from jumping/floating when iPhone keyboard opens
+    let kbBlurTimer = null;
+    document.addEventListener("focusin", e => {
+      if (e.target && e.target.tagName === "INPUT" && !e.target.closest(".modal-bg")) {
+        clearTimeout(kbBlurTimer);
+        document.body.classList.add("kb-open");
+      }
+    });
+
+    document.addEventListener("focusout", () => {
+      clearTimeout(kbBlurTimer);
+      kbBlurTimer = setTimeout(() => {
+        const ae = document.activeElement;
+        if (!ae || ae.tagName !== "INPUT" || ae.closest(".modal-bg")) {
+          document.body.classList.remove("kb-open");
+        }
+      }, 120);
+    });
+
+    if (window.visualViewport) {
+      let baseH = window.visualViewport.height;
+      window.visualViewport.addEventListener("resize", () => {
+        const curH = window.visualViewport.height;
+        if (curH > baseH) baseH = curH;
+        const kbVisible = (baseH - curH) > 140;
+        const ae = document.activeElement;
+        if (kbVisible && ae && ae.tagName === "INPUT" && !ae.closest(".modal-bg")) {
+          document.body.classList.add("kb-open");
+        } else if (!kbVisible) {
+          document.body.classList.remove("kb-open");
+        }
+      });
     }
 
     load();
