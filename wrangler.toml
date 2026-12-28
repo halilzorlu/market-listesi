@@ -1,0 +1,11 @@
+name = "market-listesi"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "LIST_KV"
+id = "8f06d666028e4b2d9367f7ee141b2901"
