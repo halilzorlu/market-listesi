@@ -142,12 +142,21 @@
       flex-direction: column;
     }
 
+    .hero-header, .bottom-bar, .mini-tabs, .select-bar, .todo-toolbar, .clear-done-bar {
+      touch-action: none;
+    }
+
     #mainContent, #foundContainer {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      overscroll-behavior-y: contain;
+      overscroll-behavior: none;
       -webkit-overflow-scrolling: touch;
+    }
+
+    #mainContent.no-scroll, #foundContainer.no-scroll {
+      overflow-y: hidden;
+      touch-action: none;
     }
 
     /* Tabs inside main card */
@@ -2608,6 +2617,7 @@
 
     // Renders
     function renderFoundScreen() {
+      setTimeout(syncInnerScrollLock, 30);
       $("foundCountBadge").textContent = `${foundItems.length} Ürün`;
       $("foundContainer").innerHTML = foundItems.map((f, idx) => `
         <div class="found-section">
@@ -2674,6 +2684,7 @@
           `;
         }).join("");
         renderSelectBar();
+        requestAnimationFrame(syncInnerScrollLock);
         return;
       }
 
@@ -2742,7 +2753,20 @@
       } else {
         $("mainContent").innerHTML = list.map(renderSavedRow).join("");
       }
+      requestAnimationFrame(syncInnerScrollLock);
     }
+
+
+    function syncInnerScrollLock() {
+      ["mainContent", "foundContainer"].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        const canScroll = el.scrollHeight > el.clientHeight + 2;
+        el.classList.toggle("no-scroll", !canScroll);
+      });
+    }
+
+    window.addEventListener("resize", syncInnerScrollLock);
 
     // Prevent bottom bar from jumping/floating when iPhone keyboard opens
     let kbBlurTimer = null;
