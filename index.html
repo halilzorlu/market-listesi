@@ -1333,7 +1333,7 @@
   </main>
 
   <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar"><div style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v5</div>
+  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v6</div>
     <div class="bottom-inner" id="bottomScreen1">
       <div class="bottom-two">
         <button type="button" class="btn-outline-purple" id="loadListBtn">
@@ -2725,10 +2725,16 @@
     setInterval(() => { if (!localMode) load(); }, 10000);
 
     const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;
+    const probe=document.createElement("div");
+    probe.style.cssText="position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden";
+    document.body.appendChild(probe);
     let appH=0;
     const setAppH=(force)=>{
-      const h=standalone?Math.max(window.innerHeight,window.screen.height):window.innerHeight;
-      if(force||h>appH){appH=h;document.documentElement.style.setProperty("--app-h",h+"px");}};
+      const safeTop=parseFloat(getComputedStyle(probe).paddingTop)||0;
+      const h=standalone?Math.max(window.innerHeight,window.screen.height-safeTop):window.innerHeight;
+      if(force||h>appH){appH=h;document.documentElement.style.setProperty("--app-h",h+"px");}
+      const vm=document.getElementById("verMark");
+      if(vm)vm.textContent=`v6 h=${Math.round(appH)} in=${window.innerHeight} scr=${window.screen.height} safe=${Math.round(safeTop)} vv=${Math.round(window.visualViewport?window.visualViewport.height:0)}`;};
     setAppH(true);
     window.addEventListener("resize",()=>{const ae=document.activeElement;
       if(!ae||ae.tagName!=="INPUT")setAppH();});
