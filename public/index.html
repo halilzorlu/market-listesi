@@ -51,10 +51,11 @@
     body {
       margin: 0;
       padding: 0;
+      /* Mobile: height locked to visible viewport via --app-h (JS). */
       height: 100%;
-      height: 100dvh;
+      height: -webkit-fill-available;
       height: var(--app-h, 100dvh);
-      max-height: 100dvh;
+      max-height: var(--app-h, 100dvh);
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg);
@@ -64,8 +65,12 @@
       display: flex;
       flex-direction: column;
       position: fixed;
-      top: 0; left: 0; right: 0;
-      bottom: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: auto; /* top is set by JS on iOS visualViewport scroll */
+      width: 100%;
+      box-sizing: border-box;
     }
 
     button, input, select {
@@ -132,15 +137,14 @@
       max-width: 600px;
       width: 100%;
       margin: -20px auto 0;
-      /* Extra bottom space so list content is not hidden behind fixed bottom-bar */
-      padding: 0 8px calc(78px + env(safe-area-inset-bottom, 0px));
-      flex: 1;
+      padding: 0 8px 0;
+      flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
       position: relative;
       z-index: 2;
-      box-sizing: border-box;
+      overflow: hidden;
     }
 
     .list-sheet {
@@ -489,26 +493,30 @@
       font-size: 14px;
     }
 
-    /* Fixed Bottom Bar — pinned to visible bottom (no more half-cut buttons) */
+    /* Bottom Bar — flex child, height driven by visible viewport (phone-safe) */
     .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      position: relative;
+      flex: 0 0 auto;
       width: 100%;
       z-index: 40;
       background: #ffffff;
       border-top: 1px solid var(--line);
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      /* max() keeps room above home indicator / browser chrome on phones */
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
       transform: translate3d(0, 0, 0);
       -webkit-transform: translate3d(0, 0, 0);
-      transition: transform 0.2s ease, opacity 0.16s ease;
-      box-sizing: border-box;
+      transition: transform 0.18s ease, opacity 0.14s ease, max-height 0.18s ease;
+      max-height: 120px;
+      overflow: hidden;
     }
 
+    /* Keyboard open: collapse bar so it never covers inputs or sits half off-screen */
     body.kb-open .bottom-bar {
-      transform: translate3d(0, 110%, 0);
-      -webkit-transform: translate3d(0, 110%, 0);
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-top-width: 0;
       opacity: 0;
       pointer-events: none;
     }
@@ -529,6 +537,7 @@
     .btn-outline-purple {
       width: 100%;
       height: 48px;
+      min-height: 48px;
       border-radius: 12px;
       border: 1.5px solid var(--purple);
       background: #ffffff;
@@ -543,6 +552,7 @@
       white-space: nowrap;
       -webkit-user-select: none;
       user-select: none;
+      touch-action: manipulation;
     }
     .btn-outline-purple:active { background: var(--purple-tint); }
     .btn-outline-purple svg { flex: none; }
@@ -550,6 +560,7 @@
     .btn-solid-purple {
       width: 100%;
       height: 48px;
+      min-height: 48px;
       border-radius: 12px;
       border: 0;
       background: var(--purple-soft);
@@ -565,6 +576,7 @@
       transition: background 0.16s ease;
       -webkit-user-select: none;
       user-select: none;
+      touch-action: manipulation;
     }
     .btn-solid-purple.ready { background: var(--purple); }
     .btn-solid-purple.ready:active { background: var(--purple-dark); }
@@ -573,6 +585,7 @@
     .split-cta {
       display: flex;
       height: 48px;
+      min-height: 48px;
       border-radius: 12px;
       overflow: hidden;
       border: 0;
@@ -582,6 +595,7 @@
       box-shadow: 0 4px 16px -6px rgba(93, 62, 188, 0.45);
       -webkit-user-select: none;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .split-cta-main {
@@ -1277,7 +1291,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(72px + env(safe-area-inset-bottom, 0px));
       transform: translate(-50%, 14px);
       background: #1f1b2e;
       color: #fff;
@@ -1362,7 +1376,7 @@
   </main>
 
   <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6;pointer-events:none">v8</div>
+  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6;pointer-events:none;z-index:1">v9</div>
     <div class="bottom-inner" id="bottomScreen1">
       <div class="bottom-two">
         <button type="button" class="btn-outline-purple" id="loadListBtn">
@@ -2753,41 +2767,42 @@
     load();
     setInterval(() => { if (!localMode) load(); }, 10000);
 
-    const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-    const probe=document.createElement("div");
-    probe.style.cssText="position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden";
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden";
     document.body.appendChild(probe);
-    const setAppH=()=>{
-      const safeTop=parseFloat(getComputedStyle(probe).paddingTop)||0;
-      // Always use the *current* visible height — never lock to a larger stale value
-      // (old code only grew appH, so when the URL bar reappeared buttons were clipped)
+
+    /* Phone-critical: lock layout height to the *visible* viewport.
+       Old code only increased height → when Safari URL bar returned, bottom buttons were clipped. */
+    const setAppH = () => {
+      const safeTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      const vv = window.visualViewport;
       let h = window.innerHeight;
-      if (window.visualViewport && window.visualViewport.height) {
-        // Prefer visual viewport when keyboard is closed; when keyboard is open
-        // body.kb-open already hides the bar so full layout height is fine.
-        if (!document.body.classList.contains("kb-open")) {
-          h = Math.min(h, Math.round(window.visualViewport.height + (window.visualViewport.offsetTop || 0)));
-        }
+      let top = 0;
+      if (vv) {
+        // Visible area height; offsetTop shifts when iOS pans the layout during focus/scroll
+        h = Math.round(vv.height);
+        top = Math.round(vv.offsetTop || 0);
       }
-      if (standalone) {
-        // In installed PWA, innerHeight is usually correct; avoid screen.height overshoot
-        h = window.innerHeight;
-      }
+      // Never use screen.height — it overshoots and clips the bottom bar on phones
+      if (h < 200) h = window.innerHeight;
       document.documentElement.style.setProperty("--app-h", h + "px");
-      const vm=document.getElementById("verMark");
-      if(vm)vm.textContent=`v8 h=${Math.round(h)} in=${window.innerHeight} safe=${Math.round(safeTop)} vv=${Math.round(window.visualViewport?window.visualViewport.height:0)}`;
+      document.body.style.height = h + "px";
+      document.body.style.top = top + "px";
+      const vm = document.getElementById("verMark");
+      if (vm) {
+        vm.textContent = "v9 h=" + h + " top=" + top + " in=" + window.innerHeight +
+          " safe=" + Math.round(safeTop) + " vv=" + (vv ? Math.round(vv.height) : 0);
+      }
     };
     setAppH();
-    window.addEventListener("resize", () => {
-      const ae = document.activeElement;
-      if (!ae || ae.tagName !== "INPUT") setAppH();
-    });
-    window.addEventListener("orientationchange", () => setTimeout(setAppH, 300));
+    window.addEventListener("resize", setAppH);
+    window.addEventListener("orientationchange", () => setTimeout(setAppH, 250));
     if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", () => {
-        if (!document.body.classList.contains("kb-open")) setAppH();
-      });
+      window.visualViewport.addEventListener("resize", setAppH);
+      window.visualViewport.addEventListener("scroll", setAppH);
     }
+
     document.addEventListener("touchmove",e=>{
       const sc=e.target.closest("#mainContent,.catalog-scroll,#altList,.wheel-scroller,.templates-row,.catalog-cat-pills,.unit-pills-bar,textarea");
       if(!sc){e.preventDefault();return;}
