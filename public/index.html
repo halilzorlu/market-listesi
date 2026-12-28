@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<link rel="manifest" href="/manifest.json">
+<title>Market Listesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f7f3;color:#14261a}
+header{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:26px}.sub{opacity:.9;margin-top:4px}
+.bar{height:10px;background:#ffffff44;border-radius:99px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:.3s}
+main{max-width:720px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #00000012}
+input,select{width:100%;padding:13px;border:1.5px solid #dbe7dc;border-radius:12px;font-size:16px;margin:6px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+.add{background:#16a34a;color:#fff;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{background:#eaf6ec;padding:8px 11px;border-radius:99px;font-size:14px;cursor:pointer}
+.chip:active{background:#bbf7d0}
+.cat{font-weight:800;font-size:17px;margin:4px 0 10px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef3ee}
+.check{width:30px;height:30px;border-radius:50%;border:2px solid #16a34a;background:#fff;flex:none;font-size:16px;padding:0}
+.done .check{background:#16a34a;color:#fff}.done .name{text-decoration:line-through;opacity:.55}
+.name{flex:1;font-weight:600}.qty{background:#eaf6ec;border-radius:99px;padding:4px 9px;font-weight:700;font-size:14px}
+.badge{font-size:12px;font-weight:800;border-radius:99px;padding:4px 8px;background:#fef3c7;color:#92400e}
+.done .badge{background:#dcfce7;color:#166534}
+.del{background:none;color:#dc2626;padding:6px;font-size:18px}
+h2{font-size:20px;margin:20px 4px 10px}.empty{text-align:center;opacity:.6;padding:22px}
+small{opacity:.65}
+</style></head><body>
+<header><h1>🛒 Market Listesi</h1><div class="sub" id="summary">Yükleniyor…</div><div class="bar"><i id="prog"></i></div></header>
+<main>
+<section class="card">
+<b>Ürün ekle</b>
+<input id="search" placeholder="Ürün ara veya yaz: domates, süt, deterjan…">
+<div class="chips" id="chips"></div>
+<div class="row">
+<select id="cat"></select>
+</div>
+<div class="row">
+<input id="qty" type="number" step="0.5" min="0" value="1">
+<select id="unit"><option>kg</option><option>adet</option><option>paket</option><option>litre</option><option>gram</option><option>demet</option><option>kutu</option><option>şişe</option></select>
+</div>
+<div class="chips" id="quick"></div>
+<input id="note" placeholder="Not (isteğe bağlı): az yağlı olsun">
+<button class="add" onclick="addItem()">+ Listeye Ekle</button>
+</section>
+<h2>📋 Alınacaklar</h2><div id="todo"></div>
+<h2>✅ Alınanlar</h2><div id="done"></div>
+<p><small>Liste otomatik yenilenir. Aynı linki açan herkes aynı listeyi görür.</small></p>
+</main>
+<script>
+const CATALOG={
+"🥦 Sebze":["Domates","Salatalık","Patates","Soğan","Sarımsak","Sivri Biber","Dolmalık Biber","Kapya Biber","Patlıcan","Kabak","Havuç","Marul","Maydanoz","Dereotu","Taze Nane","Roka","Ispanak","Pırasa","Karnabahar","Brokoli","Lahana","Turp","Pancar","Mantar","Taze Fasulye","Bezelye","Mısır","Limon","Zencefil"],
+"🍎 Meyve":["Elma","Armut","Muz","Portakal","Mandalina","Üzüm","Çilek","Kiraz","Şeftali","Kayısı","Erik","Karpuz","Kavun","Ananas","Kivi","Avokado","Nar","Ayva","İncir","Hurma"],
+"🧀 Süt & Kahvaltılık":["Süt","Yoğurt","Ayran","Kefir","Beyaz Peynir","Kaşar Peyniri","Lor","Tulum Peyniri","Krem Peynir","Labne","Tereyağı","Margarin","Yumurta","Siyah Zeytin","Yeşil Zeytin","Bal","Reçel","Pekmez","Tahin","Fındık Ezmesi","Çikolatalı Krema","Sucuk","Salam","Sosis","Pastırma"],
+"🥩 Et & Tavuk & Balık":["Kıyma","Kuşbaşı","Biftek","Pirzola","Tavuk Göğsü","Tavuk But","Bütün Tavuk","Kanat","Hamsi","Levrek","Çipura","Somon","Köfte","Ciğer"],
+"🍚 Kuru Gıda":["Pirinç","Bulgur","Makarna","Un","Şeker","Tuz","Kırmızı Mercimek","Yeşil Mercimek","Nohut","Kuru Fasulye","Barbunya","Şehriye","İrmik","Nişasta","Yulaf","Kuskus"],
+"🫒 Yağ & Sos & Baharat":["Ayçiçek Yağı","Zeytinyağı","Domates Salçası","Biber Salçası","Ketçap","Mayonez","Sirke","Nar Ekşisi","Karabiber","Pul Biber","Kimyon","Kuru Nane","Kekik","Tarçın","Köri","Zerdeçal"],
+"🍞 Ekmek & Unlu Mamul":["Ekmek","Tam Buğday Ekmeği","Pide","Lavaş","Yufka","Simit","Poğaça","Börek","Kek","Kurabiye","Galeta"],
+"🥤 İçecek":["Su","Maden Suyu","Gazoz","Kola","Meyve Suyu","Çay","Türk Kahvesi","Filtre Kahve","Nescafe"],
+"🍫 Atıştırmalık":["Çikolata","Bisküvi","Kraker","Cips","Fındık","Ceviz","Badem","Fıstık","Leblebi","Çekirdek","Kuru Üzüm","Kuru Kayısı","Dondurma","Gofret"],
+"🧊 Dondurulmuş & Konserve":["Dondurulmuş Pizza","Patates Kızartması","Milföy","Mantı","Hazır Çorba","Ton Balığı","Konserve Mısır","Konserve Bezelye"],
+"🧴 Temizlik":["Çamaşır Deterjanı","Yumuşatıcı","Bulaşık Deterjanı","Bulaşık Makinesi Tableti","Çamaşır Suyu","Yüzey Temizleyici","Cam Sil","Kireç Çözücü","Yağ Çözücü","Tuvalet Kağıdı","Kağıt Havlu","Peçete","Islak Mendil","Çöp Poşeti","Sünger","Eldiven"],
+"🧼 Kişisel Bakım":["Şampuan","Duş Jeli","Sabun","Diş Macunu","Diş Fırçası","Deodorant","Tıraş Köpüğü","Tıraş Bıçağı","Pamuk","Kolonya","Krem","Ped","Bebek Bezi","Bebek Maması"],
+"📦 Diğer":[]};
+let items=[];
+const $=id=>document.getElementById(id);
+$("cat").innerHTML=Object.keys(CATALOG).map(c=>`<option>${c}</option>`).join("");
+$("quick").innerHTML=[0.5,1,2,3,5,10].map(n=>`<span class="chip" onclick="qty.value=${n}">${n}</span>`).join("");
+function renderChips(){
+ const q=$("search").value.trim().toLocaleLowerCase("tr");
+ let out=[];
+ for(const [cat,list] of Object.entries(CATALOG)) for(const p of list)
+   if(!q||p.toLocaleLowerCase("tr").includes(q)) out.push([p,cat]);
+ $("chips").innerHTML=out.slice(0,q?24:18).map(([p,c])=>
+  `<span class="chip" onclick="pick('${p.replace(/'/g,"\\'")}','${c}')">${p}</span>`).join("");
+}
+function pick(p,c){$("search").value=p;$("cat").value=c;renderChips()}
+$("search").addEventListener("input",()=>{
+ const v=$("search").value.trim().toLocaleLowerCase("tr");
+ for(const [cat,list] of Object.entries(CATALOG))
+  if(list.some(p=>p.toLocaleLowerCase("tr")===v)) $("cat").value=cat;
+ renderChips();
+});
+async function load(){try{items=await(await fetch("/api/items")).json()}catch(e){items=[]}render()}
+async function save(){await fetch("/api/items",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(items)});render()}
+function addItem(){
+ const name=$("search").value.trim(); if(!name)return alert("Önce ürün yaz veya seç");
+ items.push({id:Date.now(),name,cat:$("cat").value,qty:$("qty").value||1,unit:$("unit").value,note:$("note").value.trim(),done:false});
+ $("search").value="";$("note").value="";renderChips();save();
+}
+function toggle(id){const i=items.find(x=>x.id===id);i.done=!i.done;save()}
+function del(id){items=items.filter(x=>x.id!==id);save()}
+function group(list){
+ if(!list.length)return `<div class="card empty">Burada ürün yok</div>`;
+ const g={}; list.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));
+ return Object.entries(g).map(([cat,arr])=>`<section class="card"><div class="cat">${cat} <small>(${arr.length})</small></div>`+
+  arr.map(i=>`<div class="item ${i.done?"done":""}">
+   <button class="check" onclick="toggle(${i.id})">${i.done?"✓":""}</button>
+   <div class="name">${i.name}${i.note?`<br><small>${i.note}</small>`:""}</div>
+   <span class="qty">${i.qty} ${i.unit}</span>
+   <span class="badge">${i.done?"Alındı":"Alınacak"}</span>
+   <button class="del" onclick="del(${i.id})">×</button></div>`).join("")+"</section>").join("");
+}
+function render(){
+ const todo=items.filter(i=>!i.done),done=items.filter(i=>i.done);
+ $("todo").innerHTML=group(todo);$("done").innerHTML=group(done);
+ $("summary").textContent=items.length?`${todo.length} ürün alınacak • ${done.length} ürün alındı`:"Liste boş, ürün ekleyin";
+ $("prog").style.width=items.length?(done.length/items.length*100)+"%":"0";
+}
+renderChips();load();setInterval(load,10000);
+</script></body></html>
