@@ -1333,7 +1333,7 @@
   </main>
 
   <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v4</div>
+  <div class="bottom-bar"><div style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v5</div>
     <div class="bottom-inner" id="bottomScreen1">
       <div class="bottom-two">
         <button type="button" class="btn-outline-purple" id="loadListBtn">
@@ -2724,10 +2724,11 @@
     load();
     setInterval(() => { if (!localMode) load(); }, 10000);
 
-    // Telefon yüksekliğini kilitle: klavye açılıp kapanınca sayfa kaymasın
+    const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;
     let appH=0;
-    const setAppH=(force)=>{const h=window.innerHeight;if(force||h>appH){appH=h;
-      document.documentElement.style.setProperty("--app-h",h+"px");}};
+    const setAppH=(force)=>{
+      const h=standalone?Math.max(window.innerHeight,window.screen.height):window.innerHeight;
+      if(force||h>appH){appH=h;document.documentElement.style.setProperty("--app-h",h+"px");}};
     setAppH(true);
     window.addEventListener("resize",()=>{const ae=document.activeElement;
       if(!ae||ae.tagName!=="INPUT")setAppH();});
@@ -2738,7 +2739,6 @@
       if(sc.scrollHeight<=sc.clientHeight&&sc.scrollWidth<=sc.clientWidth)e.preventDefault();
     },{passive:false});
     window.addEventListener("scroll",()=>{if(window.scrollY)window.scrollTo(0,0);},{passive:true});
-    // Liste Yükle: aşağı sürükleyip kapatma
     (()=>{const sheet=document.querySelector(".catalog-sheet"),top=document.querySelector(".catalog-top");
       if(!sheet||!top)return;let startY=null,dy=0;
       top.addEventListener("touchstart",e=>{if(e.target.closest("input,button"))return;
