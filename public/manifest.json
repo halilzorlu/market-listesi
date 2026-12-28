@@ -1,0 +1,17 @@
+{
+  "name": "Alışveriş Listem",
+  "short_name": "Alışveriş",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5fa",
+  "theme_color": "#6c2ef5",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
