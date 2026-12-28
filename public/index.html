@@ -2239,6 +2239,35 @@
       }
     });
 
+    const FAMILIES = {
+      "Elma": "Elma|Yeşil Elma|Kırmızı Elma|Amasya Elması|Starking Elma=Red Delicious|Golden Elma=Golden Delicious|Granny Smith Elma=Granny Smith",
+      "Yumurta": "Yumurta|Köy Yumurtası|Organik Yumurta|Gezen Tavuk Yumurtası|M Boy Yumurta|L Boy Yumurta|XL Boy Yumurta|Bıldırcın Yumurtası=Quail eggs",
+      "Domates": "Domates|Salkım Domates|Çeri Domates|Pembe Domates|Kokteyl Domates",
+      "Biber": "Çarliston Biber|Sivri Biber|Kapya Biber|Dolmalık Biber|Kırmızı Biber",
+      "Süt": "Süt|Tam Yağlı Süt|Yarım Yağlı Süt|Laktozsuz Süt|Keçi Sütü=Goat milk",
+      "Ekmek": "Ekmek|Tam Buğday Ekmeği|Çavdar Ekmeği|Baget Ekmek|Tost Ekmeği|Hamburger Ekmeği",
+      "Peynir": "Beyaz Peynir|Kaşar Peyniri|Ezine Peyniri|Tulum Peyniri|Lor Peyniri|Süzme Peynir|Krem Peynir|Cheddar Peyniri|Hellim|Mozzarella|Labne",
+      "Yoğurt": "Yoğurt|Süzme Yoğurt|Kaymaklı Yoğurt|Manda Yoğurdu",
+      "Soğan": "Kuru Soğan|Kırmızı Soğan|Taze Soğan|Arpacık Soğan=Shallot",
+      "Patates": "Patates|Taze Patates|Tatlı Patates=Sweet potato",
+      "Zeytin": "Siyah Zeytin|Yeşil Zeytin",
+      "Portakal": "Portakal|Sıkma Portakal|Kan Portakalı=Blood orange",
+      "Üzüm": "Üzüm|Siyah Üzüm|Çekirdeksiz Üzüm=Sultana (grape)",
+    };
+
+    // Yalnızca aynı ürünün çeşitlerini döndürür
+    function varieties(f) {
+      const low = s => String(s).toLocaleLowerCase("tr");
+      const names = v => v.split("|").map(x => x.split("=")[0]);
+      const family = Object.values(FAMILIES).map(names).find(l => l.some(n => low(n) === low(f.name)));
+      const last = s => low(s).split(" ").pop();
+      const list = family || (CATALOG[f.cat]?.items || []).filter(n => last(n) === last(f.name));
+      return list.filter(n => low(n) !== low(f.name)).map(n => {
+        const cat = Object.keys(CATALOG).find(c => CATALOG[c].items.includes(n)) || f.cat;
+        return { name: n, cat, unit: CATALOG[cat].unit, emoji: getEmoji(n, cat) };
+      });
+    }
+
     // Screen 2 Event Delegation
     $("foundContainer").addEventListener("click", e => {
       const b = e.target.closest("[data-f-act]");
@@ -2257,7 +2286,7 @@
       } else if (act === "alt") {
         altEditIdx = idx;
         $("altSheetTitle").textContent = `"${f.query}" için Diğer Ürünler`;
-        const pool = f.alts && f.alts.length ? f.alts : (CATALOG[f.cat] ? CATALOG[f.cat].items.map(n => ({ name: n, cat: f.cat, unit: CATALOG[f.cat].unit, emoji: getEmoji(n, f.cat) })) : []);
+        const pool = varieties(f);
         $("altList").innerHTML = pool.length ? pool.map((a, ai) => `
           <div class="alt-row" data-pick-alt="${ai}">
             <span class="alt-emoji">${a.emoji}</span>
@@ -2815,6 +2844,10 @@
     (() => {
       const TITLES = Object.fromEntries("Domates=Tomato|Çeri Domates=Cherry tomato|Salatalık=Cucumber|Kabak=Zucchini|Patates=Potato|Patlıcan=Eggplant|Havuç=Carrot|Brokoli=Broccoli|Karnabahar=Cauliflower|Ispanak=Spinach|Marul=Lettuce|Maydanoz=Parsley|Dereotu=Dill|Roka=Eruca vesicaria|Lahana=Cabbage|Kırmızı Lahana=Red cabbage|Kuru Soğan=Onion|Soğan=Onion|Kırmızı Soğan=Red onion|Taze Soğan=Scallion|Sarımsak=Garlic|Limon=Lemon|Mantar=Agaricus bisporus|Mısır=Maize|Pırasa=Leek|Pancar=Beetroot|Enginar=Artichoke|Bamya=Okra|Bezelye=Pea|Kereviz=Celeriac|Pazı=Chard|Turp=Radish|Zencefil=Ginger|Kuşkonmaz=Asparagus|Semizotu=Portulaca oleracea|Elma=Apple|Armut=Pear|Muz=Banana|Portakal=Orange (fruit)|Mandalina=Mandarin orange|Çilek=Strawberry|Kiraz=Cherry|Vişne=Prunus cerasus|Karpuz=Watermelon|Kavun=Cantaloupe|Kayısı=Apricot|Şeftali=Peach|Üzüm=Grape|Nar=Pomegranate|İncir=Common fig|Erik=Plum|Kivi=Kiwifruit|Ananas=Pineapple|Avokado=Avocado|Ayva=Quince|Mango=Mango|Greyfurt=Grapefruit|Süt=Milk|Yoğurt=Yogurt|Yumurta=Egg as food|Ayran=Ayran|Bal=Honey|Beyaz Peynir=Beyaz peynir|Kaşar Peyniri=Kashkaval|Tereyağı=Butter|Kaymak=Kaymak|Kefir=Kefir|Sucuk=Sujuk|Sosis=Sausage|Salam=Salami|Pastırma=Pastirma|Siyah Zeytin=Kalamata olive|Yeşil Zeytin=Olive|Tahin=Tahini|Pekmez=Pekmez|Reçel=Fruit preserves|Hellim=Halloumi|Mozzarella=Mozzarella|Bulgur=Bulgur|Pirinç=Rice|Makarna=Pasta|Spagetti=Spaghetti|Nohut=Chickpea|Kırmızı Mercimek=Lentil|Yeşil Mercimek=Lentil|Kuru Fasulye=Bean|Un=Flour|Tuz=Salt|Şeker=Sugar cube|Toz Şeker=Sugar|Zeytinyağı=Olive oil|Ayçiçek Yağı=Sunflower oil|Ketçap=Ketchup|Mayonez=Mayonnaise|Hardal=Mustard (condiment)|Karabiber=Black pepper|Kekik=Thyme|Kimyon=Cumin|Tarçın=Cinnamon|Ekmek=Bread|Simit=Simit|Pide=Pide|Lavaş=Lavash|Börek=Börek|Yufka=Yufka|Çay=Tea|Türk Kahvesi=Turkish coffee|Su=Drinking water|Kola=Cola|Limonata=Lemonade|Ceviz=Walnut|Fındık=Hazelnut|Badem=Almond|Antep Fıstığı=Pistachio|Kaju=Cashew|Leblebi=Leblebi|Lokum=Turkish delight|Çikolata=Chocolate|Bisküvi=Biscuit|Cips=Potato chip|Dondurma=Ice cream|Mantı=Manti (food)|Turşu=Pickling|Somon=Salmon as food|Tuvalet Kağıdı=Toilet paper|Diş Macunu=Toothpaste|Diş Fırçası=Toothbrush|Şampuan=Shampoo|Bebek Bezi=Diaper|Pil=Electric battery|Mum=Candle|Asma Yaprağı=Dolma|Börülce=Black-eyed pea|Brüksel Lahanası=Brussels sprout|Çarliston Biber=Banana pepper|Dolmalık Biber=Bell pepper|Kapya Biber=Capia pepper|Kıvırcık=Iceberg lettuce|Kırmızı Biber=Chili pepper|Salkım Domates=Roma tomato|Sivri Biber=Cayenne pepper|Taze Fasulye=Green bean|Taze Nane=Spearmint|Tere=Garden cress|Yer Elması=Jerusalem artichoke|Böğürtlen=Blackberry|Cennet Hurması=Persimmon|Dut=Morus (plant)|Hurma=Date palm|Kırmızı Elma=Red Delicious|Nektarin=Nectarine|Yaban Mersini=Blueberry|Yeşil Elma=Granny Smith|Cheddar Peyniri=Cheddar cheese|Çikolatalı Krema=Chocolate spread|Çökelek=Cottage cheese|Ezine Peyniri=Feta|Fındık Ezmesi=Hazelnut butter|Fıstık Ezmesi=Peanut butter|Krem Peynir=Cream cheese|Krema=Cream|Labne=Strained yogurt|Lor Peyniri=Ricotta|Margarin=Margarine|Süzme Peynir=Quark (dairy product)|Süzme Yoğurt=Greek yogurt|Tam Yağlı Süt=Raw milk|Tulum Peyniri=Tulum cheese|Yarım Yağlı Süt=Skimmed milk|Antrikot=Rib eye steak|Balık=Fish as food|Biftek=Beefsteak|Bütün Tavuk=Roast chicken|Ciğer=Liver (food)|Çipura=Gilt-head bream|Dana Kıyma=Ground beef|Dana Kuşbaşı=Beef|Hamsi=European anchovy|Hindi Göğüs=Turkey meat|İstavrit=Atlantic horse mackerel|Kanat=Chicken wing|Köfte=Kofta|Kuzu Pirzola=Lamb chop|Kuzu Kuşbaşı=Lamb and mutton|Levrek=European bass|Palamut=Atlantic bonito|Tavuk But=Chicken leg|Tavuk Göğsü=Chicken as food|Tavuk İncik=Drumstick (poultry)|Tavuk Kalça=Chicken thighs|Tavuk Şiş=Shish taouk|Ton Balığı=Tuna|Uskumru=Atlantic mackerel|Arpa Şehriye=Orzo|Barbunya=Cranberry bean|Erişte=Noodle|Galeta Unu=Bread crumbs|İrmik=Semolina|Kabartma Tozu=Baking powder|Kakao=Cocoa solids|Kinoa=Quinoa|Kuskus=Couscous|Mısır Unu=Cornmeal|Nişasta=Starch|Sarı Mercimek=Dal|Tam Buğday Unu=Whole-wheat flour|Tel Şehriye=Vermicelli|Vanilin=Vanillin|Yulaf Ezmesi=Rolled oats|Acı Biber Salçası=Harissa|Balsamik Sirke=Balsamic vinegar|Barbekü Sos=Barbecue sauce|Biber Salçası=Ajvar|Domates Salçası=Tomato paste|Elma Sirkesi=Apple cider vinegar|Fındık Yağı=Hazelnut oil|İsot=Urfa biber|Köri=Curry powder|Kuru Nane=Mentha|Mısırözü Yağı=Corn oil|Nar Ekşisi=Pomegranate molasses|Pul Biber=Crushed red pepper|Sarımsak Tozu=Garlic powder|Soya Sosu=Soy sauce|Sumak=Sumac|Susam=Sesame|Sızma Zeytinyağı=Olive oil extraction|Tatlı Biber Salçası=Red pepper paste|Üzüm Sirkesi=Wine vinegar|Zerdeçal=Turmeric|Baget Ekmek=Baguette|Bazlama=Bazlama|Çavdar Ekmeği=Rye bread|Galeta=Rusk|Grissini=Breadstick|Hamburger Ekmeği=Bun|Kek=Pound cake|Kurabiye=Cookie|Milföy Hamuru=Puff pastry|Poğaça=Pogača|Tam Buğday Ekmeği=Whole wheat bread|Tost Ekmeği=Sliced bread|Bitki Çayı=Herbal tea|Buzlu Çay=Iced tea|Enerji İçeceği=Energy drink|Filtre Kahve=Drip coffee|Gazoz=Soft drink|Ihlamur=Tilia|Maden Suyu=Carbonated water|Meyve Suyu=Juice|Nescafe=Instant coffee|Papatya Çayı=Chamomile|Portakal Suyu=Orange juice|Salep=Salep|Soğuk Kahve=Iced coffee|Şalgam=Şalgam|Vişne Suyu=Cherry juice|Yeşil Çay=Green tea|Çekirdek=Sunflower seed|Fıstık=Nut (food)|Gofret=Wafer|Hurma Topları=Date and walnut loaf|İncir Kurusu=Dried fruit|Kraker=Cracker (food)|Kuru Kayısı=Dried apricot|Kuru Üzüm=Raisin|Mısır Cipsi=Corn chip|Patlamış Mısır=Popcorn|Popkek=Cupcake|Sütlü Çikolata=Milk chocolate|Bitter Çikolata=Types of chocolate|Yer Fıstığı=Peanut|Dondurulmuş Bezelye=Frozen vegetables|Dondurulmuş Börek=Spanakopita|Dondurulmuş Ispanak=Creamed spinach|Dondurulmuş Mısır=Sweet corn|Dondurulmuş Pizza=Frozen pizza|Garnitür Konserve=Mixed vegetables|Hazır Çorba=Instant soup|Konserve Bezelye=Mushy peas|Konserve Fasulye=Baked beans|Konserve Mısır=Canning|Konserve Nohut=Hummus|Patates Kızartması=French fries|Sigara Böreği=Sigara böreği|Tavuk Nugget=Chicken nugget|Bulaşık Deterjanı=Dishwashing liquid|Bulaşık Makinesi Parlatıcısı=Rinse aid|Bulaşık Makinesi Tableti=Dishwasher detergent|Bulaşık Süngeri=Sponge (tool)|Bulaşık Teli=Steel wool|Cam Sil=Window cleaner|Çamaşır Deterjanı=Laundry detergent|Çamaşır Suyu=Bleach|Çöp Poşeti=Bin bag|Eldiven=Rubber glove|Kağıt Havlu=Paper towel|Kireç Çözücü=Descaling agent|Kumaş Yumuşatıcı=Fabric softener|Leke Çıkarıcı=Stain removal|Mop Yedeği=Mop|Oda Kokusu=Air freshener|Peçete=Napkin|Sıvı Deterjan=Detergent|WC Blok=Toilet rim block|Yağ Çözücü=Degreasing|Yumuşatıcı=Dryer sheet|Yüzey Temizleyici=Cleaning agent|Ağız Bakım Suyu=Mouthwash|Bebek Maması=Baby food|Bebek Şampuanı=Baby shampoo|Cilt Kremi=Cream (pharmacy)|Deodorant=Deodorant|Diş İpi=Dental floss|Duş Jeli=Shower gel|El Kremi=Lotion|El Sabunu=Soap|Güneş Kremi=Sunscreen|Islak Mendil=Wet wipe|Kolonya=Eau de Cologne|Kulak Çubuğu=Cotton swab|Lif=Loofah|Makyaj Pamuğu=Cotton pad|Makyaj Temizleme Suyu=Cleanser|Pamuk=Cotton|Parfüm=Perfume|Ped=Menstrual pad|Saç Kremi=Hair conditioner|Sıvı Sabun=Soap dispenser|Tıraş Bıçağı=Razor|Tıraş Jeli=Shaving cream|Tıraş Köpüğü=Shaving soap|Vücut Losyonu=Moisturizer|Alüminyum Folyo=Aluminium foil|Buzdolabı Poşeti=Plastic bag|Çakmak=Lighter|Fırın Torbası=Oven bag|Kilitli Poşet=Zipper storage bag|Kürdan=Toothpick|Pişirme Kağıdı=Parchment paper|Saklama Kabı=Food storage container|Streç Film=Plastic wrap|Şişe Açacağı=Bottle opener|Yağlı Kağıt=Wax paper".split("|").map(p => p.split("=")));
       const KEY = "urun_foto_v1";
+      for (const list of Object.values(FAMILIES)) {
+        const items = list.split("|").map(x => x.split("="));
+        items.forEach(([n, t]) => { TITLES[n] ||= t || TITLES[items[0][0]]; });
+      }
       let cache = {};
       try { cache = JSON.parse(getLS(KEY)) || {}; } catch {}
       const pending = new Set();
