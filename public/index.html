@@ -51,8 +51,10 @@
     body {
       margin: 0;
       padding: 0;
-      height: 100vh;
+      height: 100%;
+      height: 100dvh;
       height: var(--app-h, 100dvh);
+      max-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg);
@@ -63,6 +65,7 @@
       flex-direction: column;
       position: fixed;
       top: 0; left: 0; right: 0;
+      bottom: 0;
     }
 
     button, input, select {
@@ -129,13 +132,15 @@
       max-width: 600px;
       width: 100%;
       margin: -20px auto 0;
-      padding: 0 8px 8px;
+      /* Extra bottom space so list content is not hidden behind fixed bottom-bar */
+      padding: 0 8px calc(78px + env(safe-area-inset-bottom, 0px));
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       position: relative;
       z-index: 2;
+      box-sizing: border-box;
     }
 
     .list-sheet {
@@ -484,72 +489,90 @@
       font-size: 14px;
     }
 
-    /* Fixed Bottom Bar (iOS Safari keyboard-safe!) */
+    /* Fixed Bottom Bar — pinned to visible bottom (no more half-cut buttons) */
     .bottom-bar {
-      position: relative;
-      flex: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      z-index: 30;
+      z-index: 40;
       background: #ffffff;
       border-top: 1px solid var(--line);
-      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
       transform: translate3d(0, 0, 0);
       -webkit-transform: translate3d(0, 0, 0);
-      will-change: transform;
       transition: transform 0.2s ease, opacity 0.16s ease;
+      box-sizing: border-box;
     }
 
-    
-
-    
+    body.kb-open .bottom-bar {
+      transform: translate3d(0, 110%, 0);
+      -webkit-transform: translate3d(0, 110%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
 
     .bottom-inner {
       max-width: 600px;
       margin: 0 auto;
+      width: 100%;
     }
 
     .bottom-two {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
+      width: 100%;
     }
 
     .btn-outline-purple {
+      width: 100%;
       height: 48px;
       border-radius: 12px;
       border: 1.5px solid var(--purple);
       background: #ffffff;
       color: var(--purple);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
+      padding: 0 8px;
+      white-space: nowrap;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .btn-outline-purple:active { background: var(--purple-tint); }
+    .btn-outline-purple svg { flex: none; }
 
     .btn-solid-purple {
+      width: 100%;
       height: 48px;
       border-radius: 12px;
       border: 0;
       background: var(--purple-soft);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
+      padding: 0 8px;
+      white-space: nowrap;
       transition: background 0.16s ease;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .btn-solid-purple.ready { background: var(--purple); }
     .btn-solid-purple.ready:active { background: var(--purple-dark); }
 
-    /* Split CTA Button for Screen 2 ("Ürünleri Alınacaklara Ekle" | "2 Ürün") */
+    /* Split CTA Button for Screen 2 */
     .split-cta {
       display: flex;
-      height: 50px;
+      height: 48px;
       border-radius: 12px;
       overflow: hidden;
       border: 0;
@@ -557,32 +580,38 @@
       padding: 0;
       background: transparent;
       box-shadow: 0 4px 16px -6px rgba(93, 62, 188, 0.45);
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .split-cta-main {
       flex: 1;
+      min-width: 0;
       background: var(--purple);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       display: grid;
       place-items: center;
-      padding: 0 12px;
+      padding: 0 10px;
+      white-space: nowrap;
     }
     .split-cta:active .split-cta-main { background: var(--purple-dark); }
 
     .split-cta-count {
-      min-width: 102px;
+      flex: none;
+      min-width: 88px;
       background: #ffffff;
       color: var(--purple);
       border: 1.5px solid var(--purple);
       border-left: 0;
       border-radius: 0 12px 12px 0;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       display: grid;
       place-items: center;
-      padding: 0 12px;
+      padding: 0 10px;
+      white-space: nowrap;
     }
 
     /* Bottom Sheets */
@@ -1248,7 +1277,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom));
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
       transform: translate(-50%, 14px);
       background: #1f1b2e;
       color: #fff;
@@ -1333,7 +1362,7 @@
   </main>
 
   <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6">v6</div>
+  <div class="bottom-bar"><div id="verMark" style="position:absolute;right:6px;bottom:2px;font-size:9px;color:#c4bdd6;pointer-events:none">v8</div>
     <div class="bottom-inner" id="bottomScreen1">
       <div class="bottom-two">
         <button type="button" class="btn-outline-purple" id="loadListBtn">
@@ -2724,21 +2753,41 @@
     load();
     setInterval(() => { if (!localMode) load(); }, 10000);
 
-    const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;
+    const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
     const probe=document.createElement("div");
     probe.style.cssText="position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden";
     document.body.appendChild(probe);
-    let appH=0;
-    const setAppH=(force)=>{
+    const setAppH=()=>{
       const safeTop=parseFloat(getComputedStyle(probe).paddingTop)||0;
-      const h=standalone?Math.max(window.innerHeight,window.screen.height-safeTop):window.innerHeight;
-      if(force||h>appH){appH=h;document.documentElement.style.setProperty("--app-h",h+"px");}
+      // Always use the *current* visible height — never lock to a larger stale value
+      // (old code only grew appH, so when the URL bar reappeared buttons were clipped)
+      let h = window.innerHeight;
+      if (window.visualViewport && window.visualViewport.height) {
+        // Prefer visual viewport when keyboard is closed; when keyboard is open
+        // body.kb-open already hides the bar so full layout height is fine.
+        if (!document.body.classList.contains("kb-open")) {
+          h = Math.min(h, Math.round(window.visualViewport.height + (window.visualViewport.offsetTop || 0)));
+        }
+      }
+      if (standalone) {
+        // In installed PWA, innerHeight is usually correct; avoid screen.height overshoot
+        h = window.innerHeight;
+      }
+      document.documentElement.style.setProperty("--app-h", h + "px");
       const vm=document.getElementById("verMark");
-      if(vm)vm.textContent=`v6 h=${Math.round(appH)} in=${window.innerHeight} scr=${window.screen.height} safe=${Math.round(safeTop)} vv=${Math.round(window.visualViewport?window.visualViewport.height:0)}`;};
-    setAppH(true);
-    window.addEventListener("resize",()=>{const ae=document.activeElement;
-      if(!ae||ae.tagName!=="INPUT")setAppH();});
-    window.addEventListener("orientationchange",()=>setTimeout(()=>setAppH(true),300));
+      if(vm)vm.textContent=`v8 h=${Math.round(h)} in=${window.innerHeight} safe=${Math.round(safeTop)} vv=${Math.round(window.visualViewport?window.visualViewport.height:0)}`;
+    };
+    setAppH();
+    window.addEventListener("resize", () => {
+      const ae = document.activeElement;
+      if (!ae || ae.tagName !== "INPUT") setAppH();
+    });
+    window.addEventListener("orientationchange", () => setTimeout(setAppH, 300));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (!document.body.classList.contains("kb-open")) setAppH();
+      });
+    }
     document.addEventListener("touchmove",e=>{
       const sc=e.target.closest("#mainContent,.catalog-scroll,#altList,.wheel-scroller,.templates-row,.catalog-cat-pills,.unit-pills-bar,textarea");
       if(!sc){e.preventDefault();return;}
