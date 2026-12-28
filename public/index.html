@@ -1311,9 +1311,10 @@
         <span class="sync-badge-dot" id="syncDot"></span>
       </button>
       <h1 class="header-title" id="headerTitle">Alışveriş Listem</h1>
-      <button type="button" class="header-icon-btn" id="copyBtn" title="Listeyi kopyala" aria-label="Listeyi kopyala">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+      <button type="button" class="header-icon-btn" id="clearDraftBtn" title="Ürünleri sil" aria-label="Ürünleri sil" style="visibility:hidden">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 2h6a1 1 0 0 1 1 1v1h4a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2h4V3a1 1 0 0 1 1-1Z"/>
+          <path fill-rule="evenodd" d="M5 7.5h14l-1 12.6a2 2 0 0 1-2 1.9H8a2 2 0 0 1-2-1.9ZM9 10.5v8h1.8v-8Zm4.2 0v8H15v-8Z"/>
         </svg>
       </button>
     </div>
@@ -2114,6 +2115,7 @@
     });
 
     function renderSelectBar() {
+      updateClearBtn();
       const filled = draftRows.filter(r => r.text.trim() !== "");
       const selCount = filled.filter(r => r.checked).length;
       const allSel = filled.length > 0 && selCount === filled.length;
@@ -2556,24 +2558,46 @@
       save();
     });
 
-    $("copyBtn").addEventListener("click", () => {
-      const todo = items.filter(i => !i.done);
-      if (!todo.length) return showToast("Kopyalanacak ürün yok");
-      const txt = "Alışveriş Listem\n" + todo.map(i => `• ${i.name} (${fmtQty(i.qty)} ${i.unit})`).join("\n");
-      const ok = () => showToast(`${todo.length} ürün kopyalandı`);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(ok).catch(() => fallbackCopy(txt, ok));
-      } else fallbackCopy(txt, ok);
+    // Yeni Liste'deki ürünleri sil (geri alınabilir)
+    function updateClearBtn() {
+      const show = screen === 1 && activeTab === "draft" && draftRows.some(r => r.text.trim() &&
+        // Hâlâ yazılmakta olan satır sayılmaz
+        String(r.id) !== (document.activeElement?.classList.contains("draft-input") ? document.activeElement.dataset.id : null));
+      $("clearDraftBtn").style.visibility = show ? "visible" : "hidden";
+    }
+    $("clearDraftBtn").addEventListener("click", () => {
+      const prev = draftRows.filter(r => r.text.trim());
+      if (!prev.length) return;
+      clearTimeout(advanceTimer);
+      draftRows = [];
+      render();
+      showToast(`${prev.length} ürün silindi`, () => {
+        draftRows = [...prev, ...draftRows.filter(r => r.text.trim())];
+        activeTab = "draft";
+        render();
+      });
     });
 
-    function fallbackCopy(t, cb) {
-      const ta = document.createElement("textarea");
-      ta.value = t;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); cb(); } catch { showToast("Kopyalanamadı"); }
-      document.body.removeChild(ta);
+    ["focusin", "focusout"].forEach(t => $("mainContent").addEventListener(t, () => setTimeout(updateClearBtn, 0)));
+
+    // Yazmaya ara verince alt satıra geç
+    let advanceTimer = null;
+    function scheduleAdvance(inp) {
+      clearTimeout(advanceTimer);
+      const text = inp.value.trim().toLocaleLowerCase("tr");
+      if (text.length < 2) return;
+      const all = Object.values(CATALOG).flatMap(c => c.items).map(p => p.toLocaleLowerCase("tr"));
+      // Tam ürün adı ve devamı yoksa hızlı, aksi halde biraz bekle
+      const sure = all.includes(text) && !all.some(p => p !== text && p.startsWith(text));
+      advanceTimer = setTimeout(() => {
+        if (document.activeElement !== inp) return;
+        const next = inp.closest(".draft-row").nextElementSibling?.querySelector(".draft-input");
+        if (next && !next.value) next.focus();
+      }, sure ? 800 : 1800);
     }
+    $("mainContent").addEventListener("input", e => {
+      if (e.target.classList.contains("draft-input")) scheduleAdvance(e.target);
+    });
 
     // Renders
     function renderFoundScreen() {
@@ -2611,6 +2635,7 @@
     }
 
     function render() {
+      updateClearBtn();
       if (screen === 2) {
         renderFoundScreen();
         return;
