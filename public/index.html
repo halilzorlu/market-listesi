@@ -35,20 +35,41 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
+      background: #6d28d9;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
       min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
-    }
-
-    body {
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* Eliminates white overscroll/status-bar strip on iPhone Safari & PWA */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 0;
+      right: 0;
+      height: 160px;
+      background:
+        radial-gradient(circle at 98% 95%, #fde68a 0%, rgba(253, 230, 138, 0.72) 22%, rgba(244, 114, 182, 0.25) 48%, transparent 72%),
+        linear-gradient(135deg, #6d28d9 0%, #8b5cf6 52%, #a78bfa 100%);
+      z-index: 0;
+      pointer-events: none;
     }
 
     button, input, select {
@@ -67,12 +88,14 @@
         radial-gradient(circle at 98% 65%, #fde68a 0%, rgba(253, 230, 138, 0.72) 22%, rgba(244, 114, 182, 0.25) 48%, transparent 72%),
         linear-gradient(135deg, #6d28d9 0%, #8b5cf6 52%, #a78bfa 100%);
       color: #ffffff;
-      padding: calc(14px + env(safe-area-inset-top)) 16px 42px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 38px;
       position: relative;
+      z-index: 1;
+      width: 100%;
     }
 
     .header-inner {
-      max-width: 540px;
+      max-width: 600px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -109,10 +132,10 @@
 
     /* Elevated White Card Overlapping Header */
     .sheet-wrap {
-      max-width: 540px;
+      max-width: 600px;
       width: 100%;
-      margin: -22px auto 0;
-      padding: 0 12px;
+      margin: -20px auto 0;
+      padding: 0 8px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -479,7 +502,7 @@
     }
 
     .bottom-inner {
-      max-width: 540px;
+      max-width: 600px;
       margin: 0 auto;
     }
 
@@ -574,7 +597,7 @@
 
     .sheet {
       width: 100%;
-      max-width: 540px;
+      max-width: 600px;
       max-height: 84dvh;
       background: #ffffff;
       border-radius: 22px 22px 0 0;
@@ -704,7 +727,7 @@
     /* "Gramaj Tercihi" Wheel Picker Sheet (matches reference screenshot!) */
     .wheel-sheet {
       width: 100%;
-      max-width: 540px;
+      max-width: 600px;
       background: #ffffff;
       border-radius: 28px 28px 0 0;
       padding: 10px 0 calc(18px + env(safe-area-inset-bottom));
@@ -906,6 +929,318 @@
       color: var(--purple);
     }
 
+    /* Redesigned "Liste Yükle" Category Sheet */
+    .catalog-sheet {
+      width: 100%;
+      max-width: 600px;
+      height: 82dvh;
+      max-height: 82dvh;
+      background: #ffffff;
+      border-radius: 26px 26px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .catalog-top {
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid var(--line);
+      flex: none;
+    }
+
+    .catalog-search-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .catalog-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .catalog-search {
+      width: 100%;
+      font-size: 16px;
+      background: #f5f3fa;
+      border: 1px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 10px 14px 10px 38px;
+      color: var(--text);
+      outline: none;
+    }
+    .catalog-search:focus { border-color: var(--purple); background: #fff; }
+
+    .catalog-cat-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #faf9fd;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      flex: none;
+    }
+    .catalog-cat-pills::-webkit-scrollbar { display: none; }
+
+    .cc-pill {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--purple-border);
+      background: #ffffff;
+      color: var(--text-2);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .cc-pill.active {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple);
+    }
+
+    .catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 18px 18px;
+    }
+
+    .cat-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .cat-group-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f3f0fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-prod-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .cat-prod-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 13px;
+      padding: 9px 10px;
+      text-align: left;
+      transition: all 0.13s ease;
+      min-height: 52px;
+    }
+    .cat-prod-card:active { transform: scale(0.96); }
+    .cat-prod-card.added {
+      background: var(--purple-tint);
+      border-color: var(--purple);
+    }
+
+    .cp-emoji {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #f6f5fa;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex: none;
+    }
+
+    .cp-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .cp-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--purple-tint);
+      color: var(--purple);
+      font-size: 16px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .cat-prod-card.added .cp-plus {
+      background: var(--purple);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .catalog-foot {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      flex: none;
+    }
+
+    /* Sync dot & spin animation */
+    .header-sync-btn {
+      position: relative;
+    }
+    .sync-badge-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 0 1.5px rgba(109, 40, 217, 0.8);
+    }
+    .sync-badge-dot.offline { background: #fbbf24; }
+    .sync-badge-dot.error { background: #f87171; }
+    .spinning svg { animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Group toolbar inside Alınacaklar */
+    .todo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #faf9fd;
+      gap: 8px;
+    }
+
+    .todo-toolbar-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .group-toggle-btn {
+      border: 1px solid var(--purple-border);
+      background: #fff;
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .group-toggle-btn.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    /* Category header row inside Alınacaklar */
+    .aisle-head {
+      width: 100%;
+      border: 0;
+      background: #f5f3fa;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple);
+      text-align: left;
+    }
+    .aisle-head-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Clickable qty pill right on Alınacaklar rows -> opens Wheel Picker! */
+    .saved-qty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 0;
+      background: var(--purple-tint);
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+    .saved-qty-pill:active { background: var(--purple); color: #fff; }
+
+    /* Templates & Backup bar inside Liste Yükle */
+    .templates-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 18px 2px;
+      scrollbar-width: none;
+    }
+    .templates-row::-webkit-scrollbar { display: none; }
+
+    .tpl-btn {
+      flex: none;
+      border: 1px dashed var(--purple);
+      background: #faf9fd;
+      color: var(--purple);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tpl-btn:active { background: var(--purple); color: #fff; }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .backup-btn {
+      flex: 1;
+      border: 1px solid var(--purple-border);
+      background: #faf9fd;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .backup-btn:active { background: var(--purple-tint); color: var(--purple); }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -941,12 +1276,14 @@
   </style>
 </head>
 <body>
+  <input type="file" id="importFileInput" accept="application/json,.json" style="display:none">
   <header class="hero-header">
     <div class="header-inner">
-      <button type="button" class="header-icon-btn" id="headerLeftBtn" aria-label="Geri" style="visibility:hidden">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m15 18-6-6 6-6"/>
+      <button type="button" class="header-icon-btn header-sync-btn" id="headerLeftBtn" title="Yenile" aria-label="Yenile">
+        <svg width="20" height="20" id="headerLeftIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
         </svg>
+        <span class="sync-badge-dot" id="syncDot"></span>
       </button>
       <h1 class="header-title" id="headerTitle">Alışveriş Listem</h1>
       <button type="button" class="header-icon-btn" id="copyBtn" title="Listeyi kopyala" aria-label="Listeyi kopyala">
@@ -972,6 +1309,11 @@
           <span>Tümünü Seç</span>
         </button>
         <span class="selected-count" id="selectedCount">0 Seçildi</span>
+      </div>
+
+      <div class="todo-toolbar" id="todoToolbar" style="display:none">
+        <span class="todo-toolbar-count" id="todoToolbarCount">0 ürün</span>
+        <button type="button" class="group-toggle-btn active" id="groupToggleBtn">Reyonlara Göre</button>
       </div>
 
       <div class="clear-done-bar" id="clearDoneBar" style="display:none">
@@ -1098,13 +1440,41 @@
   </div>
 
   <!-- Preset Catalog Sheet ("Liste Yükle") -->
-  <div class="modal-bg" id="catalogSheet" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2>Liste Yükle</h2>
-        <button type="button" class="close-btn" id="closeCatalogBtn">×</button>
+  <div class="modal-bg" id="catalogSheet" role="dialog" aria-modal="true" aria-label="Liste Yükle">
+    <div class="catalog-sheet">
+      <div class="catalog-top">
+        <div class="wheel-grab"></div>
+        <div class="sheet-head" style="margin-bottom:0">
+          <h2>Liste Yükle</h2>
+          <button type="button" class="close-btn" id="closeCatalogBtn" aria-label="Kapat">×</button>
+        </div>
+        <div class="catalog-search-wrap">
+          <svg class="catalog-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="catalogSearch" class="catalog-search" placeholder="Kategoride veya tümünde ürün ara…" autocomplete="off">
+        </div>
       </div>
-      <div id="catalogList"></div>
+
+      <div class="templates-row" id="templatesRow">
+        <button type="button" class="tpl-btn" data-tpl="haftalik">🏠 Haftalık Temel</button>
+        <button type="button" class="tpl-btn" data-tpl="kahvalti">🍳 Kahvaltılık</button>
+        <button type="button" class="tpl-btn" data-tpl="temizlik">🧴 Temizlik</button>
+      </div>
+
+      <div class="catalog-cat-pills" id="catalogCatPills"></div>
+
+      <div class="catalog-scroll" id="catalogList"></div>
+
+      <div class="catalog-foot">
+        <div class="backup-row">
+          <button type="button" class="backup-btn" id="exportJsonBtn">↓ Yedek İndir</button>
+          <button type="button" class="backup-btn" id="importJsonBtn">↑ Yedek Yükle</button>
+        </div>
+        <button type="button" class="btn-solid-purple ready" id="catalogDoneBtn" style="width:100%">
+          Tamam (0 ürün taslakta)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1116,16 +1486,138 @@
 
   <script>
     const CATALOG = {
-      "Sebze": { emoji: "🥦", unit: "kg", items: ["Domates","Salkım Domates","Çeri Domates","Salatalık","Patates","Soğan","Sarımsak","Çarliston Biber","Sivri Biber","Kapya Biber","Dolmalık Biber","Patlıcan","Kabak","Havuç","Marul","Maydanoz","Limon","Ispanak"] },
-      "Meyve": { emoji: "🍎", unit: "kg", items: ["Elma","Armut","Muz","Portakal","Mandalina","Üzüm","Çilek","Karpuz","Kavun","Avokado","Kivi"] },
-      "Süt & Kahvaltılık": { emoji: "🥛", unit: "litre", items: ["Süt","Yarım Yağlı Süt","Yoğurt","Ayran","Beyaz Peynir","Kaşar Peyniri","Labne","Tereyağı","Yumurta","Siyah Zeytin","Yeşil Zeytin","Bal"] },
-      "Et & Tavuk": { emoji: "🥩", unit: "kg", items: ["Kıyma","Kuşbaşı","Tavuk Göğsü","Tavuk But","Köfte","Somon","Kanat"] },
-      "Kuru Gıda": { emoji: "🍚", unit: "paket", items: ["Pirinç","Bulgur","Makarna","Un","Şeker","Tuz","Kırmızı Mercimek","Nohut","Kuru Fasulye"] },
-      "Ekmek & Fırın": { emoji: "🍞", unit: "adet", items: ["Ekmek","Tam Buğday Ekmeği","Pide","Lavaş","Simit","Yufka"] },
-      "İçecek": { emoji: "🥤", unit: "litre", items: ["Su","Maden Suyu","Çay","Türk Kahvesi","Filtre Kahve","Meyve Suyu"] },
-      "Temizlik": { emoji: "🧴", unit: "adet", items: ["Çamaşır Deterjanı","Bulaşık Deterjanı","Tuvalet Kağıdı","Kağıt Havlu","Çöp Poşeti","Yüzey Temizleyici"] },
-      "Kişisel Bakım": { emoji: "🧼", unit: "adet", items: ["Şampuan","Sabun","Diş Macunu","Diş Fırçası","Deodorant","Islak Mendil"] },
-      "Diğer": { emoji: "🛒", unit: "adet", items: [] }
+      "Sebze": {
+        emoji: "🥦", unit: "kg",
+        items: [
+          "Asma Yaprağı","Bamya","Bezelye","Börülce","Brokoli","Brüksel Lahanası",
+          "Çarliston Biber","Çeri Domates","Dereotu","Dolmalık Biber","Domates",
+          "Enginar","Havuç","Ispanak","Kabak","Kapya Biber","Karnabahar",
+          "Kereviz","Kıvırcık","Kırmızı Biber","Kırmızı Lahana","Kırmızı Soğan",
+          "Kuru Soğan","Kuşkonmaz","Lahana","Limon","Mantar","Marul","Maydanoz",
+          "Mısır","Pancar","Patates","Patlıcan","Pazı","Pırasa","Roka",
+          "Salatalık","Salkım Domates","Sarımsak","Semizotu","Sivri Biber",
+          "Taze Fasulye","Taze Nane","Taze Soğan","Tere","Turp","Yer Elması","Zencefil"
+        ]
+      },
+      "Meyve": {
+        emoji: "🍎", unit: "kg",
+        items: [
+          "Ananas","Armut","Avokado","Ayva","Böğürtlen","Cennet Hurması",
+          "Çilek","Dut","Elma","Erik","Greyfurt","Hurma","İncir","Karpuz",
+          "Kavun","Kayısı","Kiraz","Kivi","Kırmızı Elma","Mandalina","Mango",
+          "Muz","Nar","Nektarin","Portakal","Şeftali","Üzüm","Vişne","Yaban Mersini","Yeşil Elma"
+        ]
+      },
+      "Süt & Kahvaltılık": {
+        emoji: "🥛", unit: "adet",
+        items: [
+          "Ayran","Bal","Beyaz Peynir","Cheddar Peyniri","Çikolatalı Krema",
+          "Çökelek","Ezine Peyniri","Fındık Ezmesi","Fıstık Ezmesi","Hellim",
+          "Kaşar Peyniri","Kaymak","Kefir","Krem Peynir","Krema","Labne",
+          "Lor Peyniri","Margarin","Mozzarella","Pastırma","Pekmez","Reçel",
+          "Salam","Siyah Zeytin","Sosis","Sucuk","Süzme Peynir","Süzme Yoğurt",
+          "Süt","Tahin","Tam Yağlı Süt","Tereyağı","Tulum Peyniri","Yarım Yağlı Süt",
+          "Yeşil Zeytin","Yoğurt","Yumurta"
+        ]
+      },
+      "Et & Tavuk & Balık": {
+        emoji: "🥩", unit: "kg",
+        items: [
+          "Antrikot","Balık","Biftek","Bütün Tavuk","Ciğer","Çipura","Dana Kıyma",
+          "Dana Kuşbaşı","Hamsi","Hindi Göğüs","İstavrit","Kanat","Köfte",
+          "Kuzu Pirzola","Kuzu Kuşbaşı","Levrek","Palamut","Somon","Tavuk But",
+          "Tavuk Göğsü","Tavuk İncik","Tavuk Kalça","Tavuk Şiş","Ton Balığı","Uskumru"
+        ]
+      },
+      "Kuru Gıda & Bakliyat": {
+        emoji: "🍚", unit: "paket",
+        items: [
+          "Arpa Şehriye","Barbunya","Bulgur","Erişte","Galeta Unu","İrmik",
+          "Kabartma Tozu","Kakao","Kinoa","Kırmızı Mercimek","Kuru Fasulye",
+          "Kuskus","Makarna","Mısır Unu","Nişasta","Nohut","Pirinç",
+          "Sarı Mercimek","Spagetti","Şeker","Tam Buğday Unu","Tel Şehriye",
+          "Toz Şeker","Tuz","Un","Vanilin","Yeşil Mercimek","Yulaf Ezmesi"
+        ]
+      },
+      "Yağ & Sos & Baharat": {
+        emoji: "🫒", unit: "şişe",
+        items: [
+          "Acı Biber Salçası","Ayçiçek Yağı","Balsamik Sirke","Barbekü Sos",
+          "Biber Salçası","Domates Salçası","Elma Sirkesi","Fındık Yağı",
+          "Hardal","İsot","Karabiber","Kekik","Ketçap","Kimyon","Köri",
+          "Kuru Nane","Mayonez","Mısırözü Yağı","Nar Ekşisi","Pul Biber",
+          "Sarımsak Tozu","Soya Sosu","Sumak","Susam","Sızma Zeytinyağı",
+          "Tarçın","Tatlı Biber Salçası","Üzüm Sirkesi","Zerdeçal","Zeytinyağı"
+        ]
+      },
+      "Ekmek & Unlu Mamul": {
+        emoji: "🍞", unit: "adet",
+        items: [
+          "Baget Ekmek","Bazlama","Börek","Çavdar Ekmeği","Ekmek","Galeta",
+          "Grissini","Hamburger Ekmeği","Kek","Kurabiye","Lavaş","Milföy Hamuru",
+          "Pide","Poğaça","Simit","Tam Buğday Ekmeği","Tost Ekmeği","Yufka"
+        ]
+      },
+      "İçecek": {
+        emoji: "🥤", unit: "litre",
+        items: [
+          "Bitki Çayı","Buzlu Çay","Çay","Enerji İçeceği","Filtre Kahve",
+          "Gazoz","Ihlamur","Kola","Limonata","Maden Suyu","Meyve Suyu",
+          "Nescafe","Papatya Çayı","Portakal Suyu","Salep","Soğuk Kahve",
+          "Su","Şalgam","Türk Kahvesi","Vişne Suyu","Yeşil Çay"
+        ]
+      },
+      "Atıştırmalık & Kuruyemiş": {
+        emoji: "🍫", unit: "paket",
+        items: [
+          "Antep Fıstığı","Badem","Bisküvi","Ceviz","Cips","Çekirdek",
+          "Çikolata","Fındık","Fıstık","Gofret","Hurma Topları","İncir Kurusu",
+          "Kaju","Kraker","Kuru Kayısı","Kuru Üzüm","Leblebi","Lokum",
+          "Mısır Cipsi","Patlamış Mısır","Popkek","Sütlü Çikolata","Bitter Çikolata","Yer Fıstığı"
+        ]
+      },
+      "Dondurulmuş & Konserve": {
+        emoji: "🧊", unit: "paket",
+        items: [
+          "Dondurma","Dondurulmuş Bezelye","Dondurulmuş Börek","Dondurulmuş Ispanak",
+          "Dondurulmuş Mısır","Dondurulmuş Pizza","Garnitür Konserve","Hazır Çorba",
+          "Konserve Bezelye","Konserve Fasulye","Konserve Mısır","Konserve Nohut",
+          "Mantı","Patates Kızartması","Sigara Böreği","Tavuk Nugget","Turşu"
+        ]
+      },
+      "Temizlik": {
+        emoji: "🧴", unit: "adet",
+        items: [
+          "Bulaşık Deterjanı","Bulaşık Makinesi Parlatıcısı","Bulaşık Makinesi Tableti",
+          "Bulaşık Süngeri","Bulaşık Teli","Cam Sil","Çamaşır Deterjanı",
+          "Çamaşır Suyu","Çöp Poşeti","Eldiven","Kağıt Havlu","Kireç Çözücü",
+          "Kumaş Yumuşatıcı","Leke Çıkarıcı","Mop Yedeği","Oda Kokusu","Peçete",
+          "Sıvı Deterjan","Tuvalet Kağıdı","WC Blok","Yağ Çözücü","Yumuşatıcı",
+          "Yüzey Temizleyici"
+        ]
+      },
+      "Kişisel Bakım & Bebek": {
+        emoji: "🧼", unit: "adet",
+        items: [
+          "Ağız Bakım Suyu","Bebek Bezi","Bebek Maması","Bebek Şampuanı",
+          "Cilt Kremi","Deodorant","Diş Fırçası","Diş İpi","Diş Macunu",
+          "Duş Jeli","El Kremi","El Sabunu","Güneş Kremi","Islak Mendil",
+          "Kolonya","Kulak Çubuğu","Lif","Makyaj Pamuğu","Makyaj Temizleme Suyu",
+          "Pamuk","Parfüm","Ped","Saç Kremi","Sıvı Sabun","Şampuan",
+          "Tıraş Bıçağı","Tıraş Jeli","Tıraş Köpüğü","Vücut Losyonu"
+        ]
+      },
+      "Ev & Mutfak": {
+        emoji: "🏠", unit: "adet",
+        items: [
+          "Alüminyum Folyo","Buzdolabı Poşeti","Çakmak","Fırın Torbası",
+          "Kilitli Poşet","Kürdan","Mum","Pil","Pişirme Kağıdı",
+          "Saklama Kabı","Streç Film","Şişe Açacağı","Yağlı Kağıt"
+        ]
+      },
+      "Diğer": {
+        emoji: "🛒", unit: "adet", items: []
+      }
     };
 
     const EMOJI_MAP = {
@@ -1183,6 +1675,9 @@
     let activeTab = "draft";  // draft | todo | done
     let editingId = null;
     let qtyEditIdx = null;
+    let wheelTargetSavedId = null; // when editing a saved Alınacaklar item via the wheel picker!
+    let groupByAisle = true;
+    let collapsedAisles = new Set();
     let altEditIdx = null;
     let localMode = false;
     let undoFn = null;
@@ -1234,37 +1729,187 @@
     const catKeys = Object.keys(CATALOG);
     $("editCat").innerHTML = catKeys.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 
-    $("catalogList").innerHTML = catKeys.filter(c => CATALOG[c].items.length).map(c => `
-      <div class="cat-section">
-        <div class="cat-label">${CATALOG[c].emoji} ${esc(c)}</div>
-        <div class="chip-wrap">
-          ${CATALOG[c].items.map(p => `<button type="button" class="cat-chip" data-preset="${esc(p)}">+ ${esc(p)}</button>`).join("")}
-        </div>
-      </div>
-    `).join("");
+    let selectedCatalogCat = "Sebze";
+    let catalogSearchQ = "";
+
+    function isProductInDraft(name) {
+      const low = name.toLocaleLowerCase("tr");
+      return draftRows.some(r => r.text.trim().toLocaleLowerCase("tr") === low);
+    }
+
+    function renderCatalogSheet() {
+      const availCats = catKeys.filter(c => CATALOG[c].items.length);
+      $("catalogCatPills").innerHTML = [
+        `<button type="button" class="cc-pill ${selectedCatalogCat === "ALL" ? "active" : ""}" data-ccat="ALL">A-Z Tümü</button>`,
+        ...availCats.map(c =>
+          `<button type="button" class="cc-pill ${selectedCatalogCat === c ? "active" : ""}" data-ccat="${esc(c)}">${CATALOG[c].emoji} ${esc(c)}</button>`
+        )
+      ].join("");
+
+      const q = catalogSearchQ.trim().toLocaleLowerCase("tr");
+      const targetCats = (selectedCatalogCat === "ALL" || q) ? availCats : [selectedCatalogCat];
+
+      let html = "";
+      targetCats.forEach(c => {
+        const list = CATALOG[c].items.filter(p => !q || p.toLocaleLowerCase("tr").includes(q) || c.toLocaleLowerCase("tr").includes(q));
+        if (!list.length) return;
+        html += `
+          <div class="cat-group-head">
+            <span>${CATALOG[c].emoji} ${esc(c)}</span>
+            <span class="cat-group-count">${list.length} ürün</span>
+          </div>
+          <div class="cat-prod-grid">
+            ${list.map(p => {
+              const added = isProductInDraft(p);
+              return `
+                <button type="button" class="cat-prod-card ${added ? "added" : ""}" data-preset="${esc(p)}">
+                  <span class="cp-emoji">${getEmoji(p, c)}</span>
+                  <span class="cp-name">${esc(p)}</span>
+                  <span class="cp-plus">${added ? "✓" : "+"}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      });
+
+      $("catalogList").innerHTML = html || `<div style="padding:36px 12px;text-align:center;color:var(--muted);font-size:14px">Bu aramayla eşleşen ürün bulunamadı.</div>`;
+
+      const draftCount = draftRows.filter(r => r.text.trim() !== "").length;
+      $("catalogDoneBtn").textContent = draftCount ? `Tamam (${draftCount} ürün seçildi)` : "Kapat";
+    }
+
+    $("catalogCatPills").addEventListener("click", e => {
+      const b = e.target.closest("[data-ccat]");
+      if (!b) return;
+      selectedCatalogCat = b.dataset.ccat;
+      $("catalogList").scrollTop = 0;
+      renderCatalogSheet();
+    });
+
+    $("catalogSearch").addEventListener("input", e => {
+      catalogSearchQ = e.target.value;
+      renderCatalogSheet();
+    });
 
     $("catalogList").addEventListener("click", e => {
       const b = e.target.closest("[data-preset]");
       if (!b) return;
       const val = b.dataset.preset;
-      // Put into the last empty draft row and spawn a new empty row below
-      const emptyRow = draftRows.find(r => !r.text.trim());
-      if (emptyRow) {
-        emptyRow.text = val;
-        emptyRow.checked = true;
+      const low = val.toLocaleLowerCase("tr");
+      const existingIdx = draftRows.findIndex(r => r.text.trim().toLocaleLowerCase("tr") === low);
+      if (existingIdx !== -1) {
+        draftRows.splice(existingIdx, 1);
       } else {
-        draftRows.push({ id: nextDraftId++, text: val, checked: true });
+        const emptyRow = draftRows.find(r => !r.text.trim());
+        if (emptyRow) {
+          emptyRow.text = val;
+          emptyRow.checked = true;
+        } else {
+          draftRows.push({ id: nextDraftId++, text: val, checked: true });
+        }
       }
       ensureTrailingEmptyRow();
       activeTab = "draft";
-      showToast(`${val} taslağa eklendi`);
+      renderCatalogSheet();
+      render();
+    });
+
+    $("catalogDoneBtn").addEventListener("click", () => {
+      $("catalogSheet").classList.remove("open");
+    });
+
+    // Quick Starter Templates
+    const TEMPLATES = {
+      haftalik: ["Domates", "Salatalık", "Patates", "Soğan", "Süt", "Yumurta", "Ekmek", "Yoğurt", "Peynir"],
+      kahvalti: ["Beyaz Peynir", "Kaşar Peyniri", "Siyah Zeytin", "Yeşil Zeytin", "Yumurta", "Tereyağı", "Bal", "Ekmek", "Çay"],
+      temizlik: ["Bulaşık Deterjanı", "Çamaşır Deterjanı", "Tuvalet Kağıdı", "Kağıt Havlu", "Çöp Poşeti", "Yüzey Temizleyici"]
+    };
+
+    $("templatesRow").addEventListener("click", e => {
+      const b = e.target.closest("[data-tpl]");
+      if (!b) return;
+      const list = TEMPLATES[b.dataset.tpl] || [];
+      let added = 0;
+      list.forEach(name => {
+        if (!isProductInDraft(name)) {
+          const emptyRow = draftRows.find(r => !r.text.trim());
+          if (emptyRow) {
+            emptyRow.text = name;
+            emptyRow.checked = true;
+          } else {
+            draftRows.push({ id: nextDraftId++, text: name, checked: true });
+          }
+          added++;
+        }
+      });
+      ensureTrailingEmptyRow();
+      activeTab = "draft";
+      renderCatalogSheet();
+      render();
+      showToast(added ? `${added} ürün taslağa eklendi` : "Tüm şablon ürünleri zaten taslakta");
+    });
+
+    // JSON Backup Export & Import
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alisveris-listem.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Yedek JSON olarak indirildi");
+    });
+
+    $("importJsonBtn").addEventListener("click", () => {
+      $("importFileInput").click();
+    });
+
+    $("importFileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error();
+          items = parsed.filter(x => x && typeof x.name === "string").map((x, idx) => ({
+            id: x.id || (Date.now() + idx),
+            name: x.name,
+            cat: x.cat || "Diğer",
+            qty: Math.max(0.1, Number(x.qty) || 1),
+            unit: x.unit || "adet",
+            note: x.note || "",
+            done: Boolean(x.done)
+          }));
+          save();
+          $("catalogSheet").classList.remove("open");
+          activeTab = "todo";
+          render();
+          showToast(`${items.length} ürün yedekten yüklendi`);
+        } catch {
+          showToast("Geçersiz JSON yedek dosyası");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Aisle Group Toggle
+    $("groupToggleBtn").addEventListener("click", () => {
+      groupByAisle = !groupByAisle;
+      $("groupToggleBtn").classList.toggle("active", groupByAisle);
       render();
     });
 
 
 
+
     // Storage & API sync
-    async function load() {
+    async function load(manual = false) {
       try {
         const res = await fetch("/api/items", { cache: "no-store" });
         if (!res.ok) throw new Error();
@@ -1272,7 +1917,9 @@
         if (!Array.isArray(data)) throw new Error();
         items = data;
         localMode = false;
+        $("syncDot").className = "sync-badge-dot";
         setLS(STORAGE_KEY, JSON.stringify(items));
+        if (manual) showToast("Liste güncellendi");
       } catch {
         const raw = getLS(STORAGE_KEY);
         if (raw) {
@@ -1283,6 +1930,8 @@
         }
         if (!items.length) items = STARTER.map(x => ({ ...x }));
         localMode = true;
+        $("syncDot").className = "sync-badge-dot offline";
+        if (manual) showToast("Yerel modda güncellendi");
       }
       render();
     }
@@ -1298,6 +1947,7 @@
           body: JSON.stringify(items)
         });
       } catch {
+        $("syncDot").className = "sync-badge-dot error";
         showToast("Sunucuya kaydedilemedi");
       }
     }
@@ -1317,13 +1967,27 @@
       $("screen2").style.display = n === 2 ? "flex" : "none";
       $("bottomScreen1").style.display = n === 1 ? "block" : "none";
       $("bottomScreen2").style.display = n === 2 ? "block" : "none";
-      $("headerLeftBtn").style.visibility = n === 2 ? "visible" : "hidden";
+      $("headerLeftBtn").style.visibility = "visible";
+      $("syncDot").style.display = n === 1 ? "block" : "none";
+      $("headerLeftBtn").setAttribute("aria-label", n === 1 ? "Yenile" : "Geri");
+      $("headerLeftIcon").innerHTML = n === 1
+        ? '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>'
+        : '<path d="m15 18-6-6 6-6"/>';
       $("headerTitle").textContent = n === 1 ? "Alışveriş Listem" : "Listene Özel Seçtiklerimiz";
       window.scrollTo({ top: 0 });
       render();
     }
 
-    $("headerLeftBtn").addEventListener("click", () => goToScreen(1));
+    $("headerLeftBtn").addEventListener("click", () => {
+      if (screen === 2) {
+        goToScreen(1);
+      } else {
+        $("headerLeftBtn").classList.add("spinning");
+        load(true).finally(() => {
+          setTimeout(() => $("headerLeftBtn").classList.remove("spinning"), 450);
+        });
+      }
+    });
 
     // Screen 1 Tabs
     $("tabDraft").addEventListener("click", () => { activeTab = "draft"; render(); });
@@ -1331,7 +1995,12 @@
     $("tabDone").addEventListener("click", () => { activeTab = "done"; render(); });
 
     // Bottom Screen 1 buttons
-    $("loadListBtn").addEventListener("click", () => $("catalogSheet").classList.add("open"));
+    $("loadListBtn").addEventListener("click", () => {
+      catalogSearchQ = "";
+      $("catalogSearch").value = "";
+      renderCatalogSheet();
+      $("catalogSheet").classList.add("open");
+    });
     $("closeCatalogBtn").addEventListener("click", () => $("catalogSheet").classList.remove("open"));
     $("catalogSheet").addEventListener("click", e => {
       if (e.target === $("catalogSheet")) $("catalogSheet").classList.remove("open");
@@ -1369,23 +2038,38 @@
     $("addFoundToTodoBtn").addEventListener("click", () => {
       if (!foundItems.length) return goToScreen(1);
       const usedIds = new Set(foundItems.map(f => f.draftId));
-      const addedCount = foundItems.length;
+      let addedNew = 0;
+      let mergedCount = 0;
       foundItems.slice().reverse().forEach((f, idx) => {
-        items.unshift({
-          id: Date.now() + idx,
-          name: f.name,
-          cat: f.cat,
-          qty: f.qty,
-          unit: f.unit,
-          note: "",
-          done: false
-        });
+        const match = items.find(i =>
+          !i.done &&
+          i.name.trim().toLocaleLowerCase("tr") === f.name.trim().toLocaleLowerCase("tr") &&
+          i.unit === f.unit
+        );
+        if (match) {
+          match.qty = Math.round((Number(match.qty) + Number(f.qty)) * 100) / 100;
+          mergedCount++;
+        } else {
+          items.unshift({
+            id: Date.now() + idx,
+            name: f.name,
+            cat: f.cat,
+            qty: f.qty,
+            unit: f.unit,
+            note: "",
+            done: false
+          });
+          addedNew++;
+        }
       });
       draftRows = draftRows.filter(r => !usedIds.has(r.id));
       ensureTrailingEmptyRow();
       foundItems = [];
       activeTab = "todo";
-      showToast(`${addedCount} ürün alınacaklar listesine eklendi`);
+      const msg = mergedCount && addedNew
+        ? `${addedNew} yeni eklendi, ${mergedCount} ürün birleştirildi`
+        : (mergedCount ? `${mergedCount} mevcut ürünün miktarı artırıldı` : `${addedNew} ürün alınacaklara eklendi`);
+      showToast(msg);
       save();
       goToScreen(1);
     });
@@ -1502,6 +2186,13 @@
         it.done = !it.done;
         showToast(it.done ? `${it.name} alındı` : `${it.name} geri alındı`);
         save();
+      } else if (act === "wheel") {
+        openWheelSheetForSaved(id);
+      } else if (act === "aisle") {
+        const c = sb.dataset.cat;
+        if (collapsedAisles.has(c)) collapsedAisles.delete(c);
+        else collapsedAisles.add(c);
+        render();
       } else if (act === "edit") {
         openEdit(id);
       } else if (act === "del") {
@@ -1673,7 +2364,9 @@
     function updateWheelReadout() {
       const opt = wheelOptions[wheelSelectedIndex];
       if (!opt) return;
-      const f = qtyEditIdx !== null ? foundItems[qtyEditIdx] : null;
+      const f = wheelTargetSavedId !== null
+        ? items.find(x => x.id === wheelTargetSavedId)
+        : (qtyEditIdx !== null ? foundItems[qtyEditIdx] : null);
       $("wheelBtnVal").textContent = opt.label;
       $("wheelInfoText").textContent = getWheelInfoText(f ? f.name : "", opt);
       const curKey = `${opt.qty}_${opt.unit}`;
@@ -1683,9 +2376,23 @@
       });
     }
 
+    function openWheelSheetForSaved(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      qtyEditIdx = null;
+      wheelTargetSavedId = id;
+      wheelUnit = UNIT_LIST.includes(it.unit) ? it.unit : "kg";
+      wheelInitialKey = `${it.qty}_${it.unit}`;
+      $("qtySheetTitle").textContent = wheelUnit === "kg" ? "Gramaj Tercihi" : "Miktar Tercihi";
+      renderUnitPills();
+      $("qtySheet").classList.add("open");
+      renderWheelItems(it.qty);
+    }
+
     function openWheelSheet(idx) {
       const f = foundItems[idx];
       if (!f) return;
+      wheelTargetSavedId = null;
       qtyEditIdx = idx;
       wheelUnit = UNIT_LIST.includes(f.unit) ? f.unit : "kg";
       wheelInitialKey = `${f.qty}_${f.unit}`;
@@ -1697,6 +2404,7 @@
 
     function closeQtySheet() {
       qtyEditIdx = null;
+      wheelTargetSavedId = null;
       $("qtySheet").classList.remove("open");
     }
 
@@ -1733,6 +2441,17 @@
     });
 
     $("wheelDeleteBtn").addEventListener("click", () => {
+      if (wheelTargetSavedId !== null) {
+        const idx = items.findIndex(x => x.id === wheelTargetSavedId);
+        if (idx !== -1) {
+          const rem = items[idx];
+          items.splice(idx, 1);
+          closeQtySheet();
+          showToast(`${rem.name} silindi`, () => { items.splice(Math.min(idx, items.length), 0, rem); save(); });
+          save();
+        }
+        return;
+      }
       if (qtyEditIdx !== null) {
         foundItems.splice(qtyEditIdx, 1);
         closeQtySheet();
@@ -1745,6 +2464,17 @@
     $("qtySheet").addEventListener("click", e => { if (e.target === $("qtySheet")) closeQtySheet(); });
     $("saveQtySheetBtn").addEventListener("click", () => {
       const opt = wheelOptions[wheelSelectedIndex];
+      if (wheelTargetSavedId !== null && opt) {
+        const it = items.find(x => x.id === wheelTargetSavedId);
+        if (it) {
+          it.qty = opt.qty;
+          it.unit = opt.unit;
+          closeQtySheet();
+          showToast(`${it.name} güncellendi`);
+          save();
+          return;
+        }
+      }
       if (qtyEditIdx !== null && foundItems[qtyEditIdx] && opt) {
         foundItems[qtyEditIdx].qty = opt.qty;
         foundItems[qtyEditIdx].unit = opt.unit;
@@ -1887,16 +2617,23 @@
         return;
       }
 
+      $("todoToolbar").style.display = (activeTab === "todo" && todo.length) ? "flex" : "none";
+      $("todoToolbarCount").textContent = `${todo.length} ürün alınacak`;
+      $("groupToggleBtn").classList.toggle("active", groupByAisle);
+
       const list = activeTab === "todo" ? todo : done;
       if (!list.length) {
         $("mainContent").innerHTML = `<div class="empty-area">${activeTab === "todo" ? "Alınacak ürün yok. <strong>Yeni Liste</strong> sekmesinden ürün yazıp <strong>Ürünleri Bul</strong> diyerek ekleyebilirsin." : "Henüz alınan ürün yok."}</div>`;
         return;
       }
 
-      $("mainContent").innerHTML = list.map(i => {
-        const meta = [`${fmtQty(i.qty)} ${i.unit}`];
-        if (i.cat) meta.push(i.cat);
-        if (i.note) meta.push(i.note);
+      const renderSavedRow = i => {
+        const qtyLabel = i.unit === "kg" && i.qty < 1 ? `${Math.round(i.qty * 1000)} g` : `${fmtQty(i.qty)} ${i.unit}`;
+        const extraMeta = [];
+        if (activeTab === "done" || !groupByAisle) {
+          if (i.cat) extraMeta.push(i.cat);
+        }
+        if (i.note) extraMeta.push(i.note);
         return `
           <div class="saved-row ${i.done ? "done" : ""}">
             <button type="button" class="draft-check-hit" data-act="toggle" data-id="${i.id}" aria-label="İşaretle">
@@ -1904,7 +2641,10 @@
             </button>
             <div class="saved-body">
               <div class="saved-name">${esc(i.name)}</div>
-              <div class="saved-meta">${esc(meta.join(" • "))}</div>
+              <div class="saved-meta">
+                <button type="button" class="saved-qty-pill" data-act="wheel" data-id="${i.id}">${esc(qtyLabel)} ▾</button>
+                ${extraMeta.length ? esc(extraMeta.join(" • ")) : ""}
+              </div>
             </div>
             <div class="row-actions">
               <button type="button" class="row-btn edit" data-act="edit" data-id="${i.id}" aria-label="Düzenle">
@@ -1920,7 +2660,28 @@
             </div>
           </div>
         `;
-      }).join("");
+      };
+
+      if (activeTab === "todo" && groupByAisle) {
+        const grouped = {};
+        list.forEach(i => {
+          const c = i.cat || "Diğer";
+          (grouped[c] = grouped[c] || []).push(i);
+        });
+        $("mainContent").innerHTML = Object.entries(grouped).map(([cat, arr]) => {
+          const em = (CATALOG[cat] && CATALOG[cat].emoji) || "🛒";
+          const col = collapsedAisles.has(cat);
+          return `
+            <button type="button" class="aisle-head" data-act="aisle" data-cat="${esc(cat)}">
+              <span>${em} ${esc(cat)}</span>
+              <span class="aisle-head-count">${arr.length} ${col ? "▸" : "▾"}</span>
+            </button>
+            ${col ? "" : arr.map(renderSavedRow).join("")}
+          `;
+        }).join("");
+      } else {
+        $("mainContent").innerHTML = list.map(renderSavedRow).join("");
+      }
     }
 
     load();
